@@ -32,4 +32,4 @@ git push -u origin main        # 首次推送（之后在写作台里点「发�
 - 保存写入 `posts.js`（写后自动校验，失败回滚）
 - 发布到 GitHub（弹窗填写 commit message）
 
-更多说明见 `site/README.md` 第 9 节。
+更多说明见 `site/README.md`。
