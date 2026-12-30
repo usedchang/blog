@@ -10,11 +10,19 @@
 
 ## 1. 快速预览
 
-**方式一：直接打开**
+**方式一：一键启动脚本（推荐）**
+
+- **Windows**：双击项目根目录的 `start-site.bat`
+- **Git Bash / macOS / Linux**：`./start-site.sh`
+- 默认在 `http://127.0.0.1:8080/` 预览 `site/` 并自动打开浏览器；端口被占用会自动顺延（`--port 9000 --no-browser` 可自定义）
+
+> 写作台（内容编辑）用另一个脚本 `start-editor.bat` / `start-editor.sh`，见第 9 节。
+
+**方式二：直接打开**
 
 双击 `site/index.html` 即可（全部脚本为普通 `<script>`，不依赖 `fetch` / 模块加载，`file://` 下可正常运行）。
 
-**方式二：本地服务器（推荐）**
+**方式三：手动起本地服务**
 
 ```bash
 cd site
@@ -74,10 +82,15 @@ site/                          # 站点本体（部署这个目录）
         ├── og-cover.jpg       # 社交分享封面 1200×630
         └── favicon.svg
 
-tools/editor/                  # 本地写作台（不随站点部署）
-├── server.py                  # Python 本地服务：读写 posts.js / 图片上传 / git 推送
-├── index.html · editor.css · editor.js
-└── README.md
+tools/                         # 本地工具（不随站点部署）
+├── site_server.py             # 站点本地预览服务（start-site.bat / .sh 调用）
+└── editor/                    # 本地写作台
+    ├── server.py              # Python 本地服务：读写 posts.js / 图片上传 / git 推送
+    ├── index.html · editor.css · editor.js
+    └── README.md
+
+start-site.bat / start-site.sh     # 一键预览站点（默认 8080）
+start-editor.bat / start-editor.sh # 一键启动写作台（默认 8787）
 ```
 
 路由采用 **hash 模式**（`#/post/nc-wk176`），静态托管无需任何重写规则；换成 Vue Router 的 `createWebHashHistory` 即可平滑迁移。
