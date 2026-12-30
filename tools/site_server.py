@@ -10,7 +10,8 @@ localStorage、字体、KaTeX、相对路径等行为都一致）。
     python tools/site_server.py              # 默认 http://127.0.0.1:8080，自动打开浏览器
     python tools/site_server.py --port 9000 --no-browser
 
-Windows 可直接双击 start-site.bat；Git Bash / macOS / Linux 用 ./start-site.sh
+Windows 的 start-site.bat 是纯批处理直接打开 site/index.html（不需要本脚本）；
+本脚本用于可选的本地 HTTP 预览，Git Bash / macOS / Linux 的 ./start-site.sh 会调用它。
 """
 import argparse
 import http.server

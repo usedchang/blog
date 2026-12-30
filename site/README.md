@@ -10,26 +10,18 @@
 
 ## 1. 快速预览
 
-**方式一：一键启动脚本（推荐）**
+**Windows：双击 `start-site.bat`** —— 纯批处理，直接用默认浏览器打开 `site/index.html`；不需要 Python、不需要起服务（站点是纯静态的，`file://` 下 hash 路由、主题记忆、CF 实时 API 都正常）。
 
-- **Windows**：双击项目根目录的 `start-site.bat`
-- **Git Bash / macOS / Linux**：`./start-site.sh`
-- 默认在 `http://127.0.0.1:8080/` 预览 `site/` 并自动打开浏览器；端口被占用会自动顺延（`--port 9000 --no-browser` 可自定义）
+**Git Bash / macOS / Linux：`./start-site.sh`** —— 起本地 HTTP 服务并自动打开 `http://127.0.0.1:8080/`（端口被占用会自动顺延；`--port 9000 --no-browser` 可自定义）。
 
-> 写作台（内容编辑）用另一个脚本 `start-editor.bat` / `start-editor.sh`，见第 9 节。
-
-**方式二：直接打开**
-
-双击 `site/index.html` 即可（全部脚本为普通 `<script>`，不依赖 `fetch` / 模块加载，`file://` 下可正常运行）。
-
-**方式三：手动起本地服务**
+**也可以直接双击 `site/index.html`**，或者手动运行本地 HTTP 预览（更贴近线上环境；个别浏览器对 `file://` 限制较严时用它）：
 
 ```bash
-cd site
-python -m http.server 8080
-# 打开 http://localhost:8080
+python tools/site_server.py            # 默认 8080，自动开浏览器；--port 9000 --no-browser 可自定义
+# 等价于：cd site && python -m http.server 8080
 ```
 
+> 写作台（内容编辑）用另一个脚本 `start-editor.bat` / `start-editor.sh`，见第 9 节。
 > 标题字体（霞鹜文楷屏幕版）与 KaTeX 公式渲染通过 unpkg CDN 异步加载；离线时会自动回退到系统楷体，公式以原文显示，不影响其他功能。
 
 ---
@@ -83,13 +75,14 @@ site/                          # 站点本体（部署这个目录）
         └── favicon.svg
 
 tools/                         # 本地工具（不随站点部署）
-├── site_server.py             # 站点本地预览服务（start-site.bat / .sh 调用）
+├── site_server.py             # 可选的本地 HTTP 预览服务（start-site.sh 调用）
 └── editor/                    # 本地写作台
     ├── server.py              # Python 本地服务：读写 posts.js / 图片上传 / git 推送
     ├── index.html · editor.css · editor.js
     └── README.md
 
-start-site.bat / start-site.sh     # 一键预览站点（默认 8080）
+start-site.bat                     # Windows 纯批处理：直接打开 site/index.html（无需 Python）
+start-site.sh                      # Git Bash / macOS / Linux：本地 HTTP 预览（默认 8080）
 start-editor.bat / start-editor.sh # 一键启动写作台（默认 8787）
 ```
 

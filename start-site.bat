@@ -1,37 +1,23 @@
 @echo off
 chcp 65001 >nul
-title Wakaba Notes - Site Preview
+title Wakaba Notes - Local Preview
 cd /d "%~dp0"
 
 rem ============================================================
-rem  Wakaba Notes - Local site preview launcher (Windows)
-rem  Double-click to start: http://127.0.0.1:8080
-rem ============================================================
+rem  Wakaba Notes - Local preview launcher (Windows, pure batch)
+rem  No Python, no server needed: opens site\index.html directly.
+rem  For a local HTTP preview (closer to production), run:
+rem      python tools\site_server.py
+rem  ============================================================
 
-python --version >nul 2>nul
-if errorlevel 1 goto try_py
-echo Starting Wakaba Notes local preview...
-echo.
-python tools\site_server.py %*
-goto done
-
-:try_py
-py -3 --version >nul 2>nul
-if errorlevel 1 (
+if not exist "site\index.html" (
   echo.
-  echo [x] Python not found. Please install Python 3.9+ first: https://www.python.org/
+  echo [x] site\index.html not found. Please keep this script in the project root.
   echo.
   pause
   exit /b 1
 )
-echo Starting Wakaba Notes local preview...
-echo.
-py -3 tools\site_server.py %*
-goto done
 
-:done
-if errorlevel 1 (
-  echo.
-  echo Server exited with an error. Press any key to close this window.
-  pause >nul
-)
+echo Opening Wakaba Notes in your default browser...
+start "" "%~dp0site\index.html"
+exit /b 0
