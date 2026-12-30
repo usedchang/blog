@@ -4,34 +4,23 @@
 
 ## 启动
 
-```bash
-# 在项目根目录执行
-python tools/editor/server.py
-# 浏览器会自动打开 http://127.0.0.1:8787
-```
+- **Windows**：双击项目根目录的 `start-editor.bat`
+- **Git Bash / macOS / Linux**：在项目根目录执行 `./start-editor.sh`
+- 或手动运行：`python tools/editor/server.py`（浏览器会自动打开 `http://127.0.0.1:8787`）
 
-可选参数：
-
-```bash
-python tools/editor/server.py --port 9000 --no-browser
-```
+可选参数：`--port 9000 --no-browser`（脚本和 server.py 都支持）。
 
 依赖：Python 3.9+（仅标准库）、Node.js 18+（读取 / 校验 `posts.js`）。
 
-## 首次使用（关联 GitHub）
+## Git 与 GitHub
 
-如果项目目录还不是 Git 仓库，在项目根目录执行（写作台「发布到 GitHub」弹窗里也可一键复制）：
+本地仓库已初始化（分支 `main`），远程 `origin` 为 **`git@github.com:usedchang/blog.git`**（SSH）：
 
 ```bash
-git init
-git add -A
-git commit -m "init: 若叶手记"
-git branch -M main
-git remote add origin https://github.com/usedchang/你的仓库名.git
-git push -u origin main
+git push -u origin main        # 首次推送（之后在写作台里点「发布到 GitHub」即可）
 ```
 
-之后在 Vercel 导入该仓库（Output Directory 填 `site`），每次 push 自动部署；再在 Cloudflare 绑定域名并开启代理即可走 CDN 加速。
+如果换了新环境、还没关联远程，按写作台弹窗里的命令初始化即可。之后在 Vercel 导入该仓库（Output Directory 填 `site`），每次 push 自动部署；再在 Cloudflare 绑定域名并开启代理即可走 CDN 加速。
 
 ## 功能速览
 
