@@ -81,6 +81,7 @@ tools/                         # 本地工具（不随站点部署）
     ├── index.html · editor.css · editor.js
     └── README.md
 
+.github/workflows/deploy-pages.yml # GitHub Pages 自动部署（推送 main 时发布 site/）
 start-site.bat                     # Windows 纯批处理：直接打开 site/index.html（无需 Python）
 start-site.sh                      # Git Bash / macOS / Linux：本地 HTTP 预览（默认 8080）
 start-editor.bat / start-editor.sh # 一键启动写作台（默认 8787）
@@ -239,11 +240,35 @@ comments: { enabled: false, provider: "supabase" },
 
 ## 7. 部署
 
-任意静态托管均可，上传 `site/` 目录内容即可（hash 路由无需配置 rewrite）：
+站点是纯静态的（hash 路由、相对路径），上传 `site/` 目录即可，无需配置 rewrite。
 
-- **GitHub Pages**：仓库 Settings → Pages → 选择分支目录；或把 `site/` 内容推到 `xxx.github.io` 仓库
-- **Vercel / Netlify / Cloudflare Pages**：Build command 留空，Output directory 填 `site`
-- **自有服务器（老博客同款）**：Nginx 直接指向 `site/` 即可；之后接入 Supabase 时只需改 `assets/js` 里的占位函数
+### 7.1 GitHub Pages（已内置 Actions 工作流）
+
+仓库里已经放好 `.github/workflows/deploy-pages.yml`：每次推送到 `main` 且改动涉及 `site/**` 时，自动把 `site/` 发布到 Pages。
+
+1. 推送代码：`git push`（或写作台「发布到 GitHub」）
+2. 打开仓库 **Settings → Pages → Build and deployment**，把 **Source** 选为 **GitHub Actions**（工作流里的 `configure-pages` 带 `enablement: true`，一般会自动开启；若显示的是 "Deploy from a branch" 请手动切到 GitHub Actions）
+3. 打开 **Actions** 标签页，等待 `Deploy site to GitHub Pages` 跑完（约 1 分钟）
+4. 访问 **<https://usedchang.github.io/blog/>**
+
+说明：
+
+- 仓库名是 `blog`，属于 project site，地址会带 `/blog/` 前缀；站内全部是相对路径 + hash 路由，无需改任何配置。
+- GitHub Pages 免费版要求仓库为 **Public**（当前 `usedchang/blog` 已是公开仓库）。
+- 也可以不写工作流、改用分支部署：把 `site/` 的内容放到 `main` 根目录或 `docs/` 再在 Pages 里选分支目录——但那样仓库根目录会混入站点文件，不推荐。
+- 本地预览用 `start-site.bat` / `start-site.sh` 即可；线上效果与 `python tools/site_server.py` 的 HTTP 预览一致。
+
+### 7.2 自定义域名（可选）
+
+- 在仓库 **Settings → Pages → Custom domain** 填入域名（如 `blog.usedchang.cn`），GitHub 会在仓库生成 `CNAME` 记录；
+- 在 Cloudflare DNS 添加一条 `CNAME`：`blog` → `usedchang.github.io`；
+- 验证通过后勾选 **Enforce HTTPS**；Cloudflare 代理（橙色云朵）建议在证书签发完成后再开，SSL 模式选 **Full** 或 **Full (strict)**。
+- 换成自定义域名后，站点会从根路径提供，无需改动任何代码。
+
+### 7.3 其他平台
+
+- **Vercel / Netlify / Cloudflare Pages**：Build command 留空，Output directory 填 `site`；可与 GitHub Pages 同时存在（Vercel 预览更方便，Pages 免费稳定）。
+- **自有服务器（老博客同款）**：Nginx 直接指向 `site/` 即可。
 
 ---
 
