@@ -259,12 +259,15 @@ comments: { enabled: false, provider: "supabase" },
 
 ### 启动
 
-```bash
-python tools/editor/server.py          # 默认 http://127.0.0.1:8787，自动打开浏览器
-python tools/editor/server.py --port 9000 --no-browser
-```
+- **Windows**：双击项目根目录的 `start-editor.bat`（会自动检查 Node / Python 并打开浏览器）
+- **Git Bash / macOS / Linux**：`./start-editor.sh`
+- 也可以手动运行：`python tools/editor/server.py`（默认 `http://127.0.0.1:8787`，自动打开浏览器；`--port 9000 --no-browser` 可自定义）
 
 依赖：Python 3.9+（仅标准库）与 Node.js 18+（用于读取 / 校验 `posts.js`）。
+
+### Git 与远程仓库
+
+项目已初始化本地 Git 仓库（分支 `main`），远程 `origin` 指向 **`git@github.com:usedchang/blog.git`**（SSH）。首次推送执行一次 `git push -u origin main` 即可；之后在写作台里点「发布到 GitHub → 保存并推送」会自动 `git add / commit / push`（没有上游分支时自动 `-u origin main`）。
 
 ### 功能
 
