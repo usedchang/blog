@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>若叶手记 · 写作台</title>
+    <link rel="icon" href="/preview/assets/img/favicon.svg" />
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/lxgw-wenkai-screen-webfont@1.1.0/style.css"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link rel="stylesheet" href="/preview/assets/css/base.css" />
+    <link rel="stylesheet" href="editor.css" />
+  </head>
+  <body>
+    <!-- 顶栏 -->
+    <header class="ed-top">
+      <div class="ed-brand">
+        <span class="ed-logo">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 40V25" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+            <path d="M24 27c0-9 6.5-15 16-15 0 9.5-6.5 15-16 15Z" fill="currentColor" opacity=".92" />
+            <path d="M24 33c0-7-5.5-12-13.5-12 0 7.5 5.5 12 13.5 12Z" fill="currentColor" opacity=".55" />
+            <circle cx="35" cy="33" r="4.2" fill="#d8a23e" />
+            <circle cx="35" cy="33" r="1.6" fill="#fff7e0" />
+          </svg>
+        </span>
+        <span class="ed-brand-text">
+          <b>若叶手记</b>
+          <i>写作台 · LOCAL EDITOR</i>
+        </span>
+      </div>
+
+      <div class="ed-git" id="gitBadge" title="Git 状态">读取中…</div>
+
+      <div class="ed-top-actions">
+        <a class="ed-btn ed-btn-ghost" id="btnOpenSite" href="/preview/index.html" target="_blank" rel="noopener">
+          <svg class="ed-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+          打开站点
+        </a>
+        <button class="ed-btn ed-btn-ghost" id="btnNew" type="button">
+          <svg class="ed-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          新建文章
+        </button>
+        <button class="ed-btn ed-btn-soft" id="btnSave" type="button">
+          <svg class="ed-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z" /><path d="M8 4v5h7V4M8 20v-6h8v6" /></svg>
+          保存
+          <kbd>Ctrl S</kbd>
+        </button>
+        <button class="ed-btn ed-btn-primary" id="btnPublish" type="button">
+          <svg class="ed-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+          发布到 GitHub
+        </button>
+      </div>
+    </header>
+
+    <main class="ed-main">
+      <!-- 文章列表 -->
+      <aside class="ed-side">
+        <div class="ed-side-head">
+          <div class="ed-search">
+            <svg class="ed-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
+            <input id="listSearch" type="search" placeholder="搜索标题 / 标签…" autocomplete="off" />
+          </div>
+          <div class="ed-tabs" id="listTabs">
+            <button type="button" class="is-active" data-tab="all">全部 <span id="cntAll">0</span></button>
+            <button type="button" data-tab="published">已发布 <span id="cntPub">0</span></button>
+            <button type="button" data-tab="draft">草稿 <span id="cntDraft">0</span></button>
+          </div>
+        </div>
+        <div class="ed-list" id="postList"></div>
+      </aside>
+
+      <!-- 编辑区 -->
+      <section class="ed-form" id="editorPane">
+        <div class="ed-form-inner">
+          <div class="ed-title-row">
+            <input id="fTitle" class="ed-title" placeholder="文章标题" autocomplete="off" />
+            <span class="ed-dirty" id="dirtyFlag" title="有未保存的修改">未保存</span>
+          </div>
+
+          <div class="ed-grid2">
+            <label class="ed-field">
+              <span>slug（文章链接）</span>
+              <div class="ed-input-wrap">
+                <i>#/post/</i>
+                <input id="fSlug" placeholder="例如 nc-wk177" autocomplete="off" spellcheck="false" />
+              </div>
+            </label>
+            <label class="ed-field">
+              <span>发布日期</span>
+              <input id="fDate" type="date" />
+            </label>
+          </div>
+
+          <label class="ed-field">
+            <span>摘要（列表与分享卡片里显示的一句话）</span>
+            <textarea id="fExcerpt" rows="2" placeholder="用一两句话概括这篇文章…"></textarea>
+          </label>
+
+          <div class="ed-grid3">
+            <label class="ed-field">
+              <span>分类</span>
+              <select id="fCategory"></select>
+            </label>
+            <label class="ed-field">
+              <span>标签（逗号分隔）</span>
+              <input id="fTags" placeholder="牛客周赛, 题解, 贪心" autocomplete="off" />
+            </label>
+            <label class="ed-field">
+              <span>初始点赞数</span>
+              <input id="fLikes" type="number" min="0" value="0" />
+            </label>
+          </div>
+
+          <div class="ed-field">
+            <span>封面图（可选，用于首页置顶卡与详情页横幅）</span>
+            <div class="ed-cover-row">
+              <div class="ed-cover-preview" id="coverPreview"><span>无封面</span></div>
+              <div class="ed-cover-inputs">
+                <input id="fCover" placeholder="assets/img/soft-mutsumi.webp" autocomplete="off" spellcheck="false" />
+                <div class="ed-cover-actions">
+                  <button class="ed-mini" id="btnCoverUpload" type="button">上传封面</button>
+                  <button class="ed-mini" id="btnCoverClear" type="button">移除封面</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ed-toggles">
+            <label class="ed-switch"><input type="checkbox" id="fPinned" /><i></i><span>置顶文章</span></label>
+            <label class="ed-switch"><input type="checkbox" id="fMath" /><i></i><span>数学公式（KaTeX）</span></label>
+            <label class="ed-switch"><input type="checkbox" id="fDraft" /><i></i><span>保存为草稿（站点不显示）</span></label>
+          </div>
+
+          <div class="ed-md-head">
+            <span class="ed-md-title">正文 · Markdown</span>
+            <span class="ed-md-stat" id="mdStat">0 字 · 约 1 分钟</span>
+          </div>
+
+          <div class="ed-md-toolbar" id="mdToolbar">
+            <button type="button" data-md="h2" title="二级标题">H2</button>
+            <button type="button" data-md="h3" title="三级标题">H3</button>
+            <span class="ed-sep"></span>
+            <button type="button" data-md="bold" title="粗体 Ctrl+B"><b>B</b></button>
+            <button type="button" data-md="italic" title="斜体 Ctrl+I"><i>I</i></button>
+            <button type="button" data-md="code" title="行内代码">&lt;/&gt;</button>
+            <button type="button" data-md="codeblock" title="代码块">代码块</button>
+            <button type="button" data-md="quote" title="引用">引用</button>
+            <button type="button" data-md="callout" title="提示块">提示块</button>
+            <button type="button" data-md="table" title="表格">表格</button>
+            <button type="button" data-md="image" title="上传并插入图片">图片</button>
+            <button type="button" data-md="link" title="链接">链接</button>
+            <button type="button" data-md="hr" title="分割线">分割线</button>
+          </div>
+
+          <textarea
+            id="fBody"
+            class="ed-body"
+            spellcheck="false"
+            placeholder="开始写吧…&#10;&#10;支持 ## 标题、**粗体**、~~~cpp 代码块、::: note 提示块、表格与 $$ 公式块。"
+          ></textarea>
+
+          <div class="ed-danger-zone">
+            <button class="ed-btn ed-btn-danger-ghost" id="btnDelete" type="button">
+              <svg class="ed-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
+              删除这篇文章
+            </button>
+            <span class="ed-hint">保存只会改写本地 <code>posts.js</code>，点击「发布到 GitHub」后才会部署上线。</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 实时预览 -->
+      <section class="ed-preview">
+        <div class="ed-preview-head">
+          <span class="ed-preview-title">
+            <svg class="ed-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+            实时预览
+          </span>
+          <a id="previewLink" href="/preview/index.html" target="_blank" rel="noopener">在站点中打开 ↗</a>
+        </div>
+        <div class="ed-preview-scroll">
+          <div class="ed-preview-meta" id="previewMeta"></div>
+          <article class="prose" id="previewBody"></article>
+        </div>
+      </section>
+    </main>
+
+    <div class="ed-toast-stack" id="toastStack" aria-live="polite"></div>
+
+    <!-- 弹窗 -->
+    <div class="ed-modal" id="modal" aria-hidden="true">
+      <div class="ed-modal-card" role="dialog" aria-modal="true">
+        <div class="ed-modal-head">
+          <h3 id="modalTitle">发布到 GitHub</h3>
+          <button class="ed-icon-btn" id="modalClose" type="button" aria-label="关闭">
+            <svg class="ed-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="ed-modal-body" id="modalBody"></div>
+        <div class="ed-modal-foot" id="modalFoot"></div>
+      </div>
+    </div>
+
+    <input type="file" id="filePicker" accept="image/*" hidden />
+    <script src="/preview/assets/js/markdown.js"></script>
+    <script src="editor.js"></script>
+  </body>
+</html>

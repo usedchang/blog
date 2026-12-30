@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-fontsize="md">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>若叶手记 · 把零散的思路，种成一片叶子。</title>
+    <meta
+      name="description"
+      content="若叶手记（Wakaba Notes）—— usedchang 的个人博客。记录算法、题解、游记，以及一些不值一提却舍不得忘的日常。"
+    />
+    <meta name="author" content="usedchang" />
+    <meta name="theme-color" content="#f2f5ee" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="若叶手记 · Wakaba Notes" />
+    <meta property="og:description" content="把零散的思路，种成一片叶子。算法、题解、游记与日常。" />
+    <meta property="og:image" content="assets/img/og-cover.jpg" />
+    <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+
+    <!-- 标题字体：霞鹜文楷屏幕版（异步加载，失败时回退到系统楷体） -->
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/lxgw-wenkai-screen-webfont@1.1.0/style.css"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript><link rel="stylesheet" href="https://unpkg.com/lxgw-wenkai-screen-webfont@1.1.0/style.css" /></noscript>
+
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/layout.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+
+    <script>
+      /* 首屏前锁定主题，避免闪烁 */
+      (function () {
+        try {
+          var t = localStorage.getItem("wakaba-theme");
+          if (t !== "dark" && t !== "light") {
+            t =
+              window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#app">跳到正文</a>
+    <div class="route-progress" id="routeProgress" aria-hidden="true"></div>
+    <div class="read-progress" id="readProgress" aria-hidden="true"></div>
+
+    <div id="siteHeader"></div>
+
+    <main id="app" class="app" tabindex="-1"></main>
+
+    <div id="siteFooter"></div>
+    <div id="drawerRoot"></div>
+
+    <!-- 搜索面板 -->
+    <div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="搜索文章">
+      <div class="search-panel">
+        <div class="search-input-row">
+          <span id="searchIconSlot"></span>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="搜索文章、标签或关键词…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="搜索关键词"
+          />
+          <button class="search-esc" type="button" data-action="close-search">Esc</button>
+        </div>
+        <div class="search-results" id="searchResults"></div>
+        <div class="search-foot">
+          <span><kbd>↑</kbd><kbd>↓</kbd>选择</span>
+          <span><kbd>Enter</kbd>打开</span>
+          <span><kbd>Esc</kbd>关闭</span>
+          <span style="margin-left: auto" id="searchFootCount"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 图片灯箱 -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+      <button class="lightbox-close" type="button" data-action="close-lightbox" aria-label="关闭预览">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+      <img id="lightboxImg" src="" alt="" />
+    </div>
+
+    <!-- 回到顶部 -->
+    <button class="back-top" id="backTop" type="button" data-action="scroll-top" aria-label="回到顶部" title="回到顶部">
+      <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" /></svg>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+    </button>
+
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+    <noscript>
+      <div style="max-width: 680px; margin: 120px auto; padding: 24px; text-align: center">
+        <h1>若叶手记</h1>
+        <p>这个小站需要启用 JavaScript 才能浏览，请在浏览器设置中允许 JavaScript 后刷新页面。</p>
+      </div>
+    </noscript>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/posts.js"></script>
+    <script src="assets/js/markdown.js"></script>
+    <script src="assets/js/store.js"></script>
+    <script src="assets/js/views.js"></script>
+    <script src="assets/js/views-pages.js"></script>
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>

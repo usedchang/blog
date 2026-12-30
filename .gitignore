@@ -1,0 +1,13 @@
+# 本地环境 / 工具缓存
+.workbuddy-ai/
+_tmp/
+__pycache__/
+*.pyc
+*.miora
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 本地草稿 / 需求便签（不随仓库发布）
+need.md
