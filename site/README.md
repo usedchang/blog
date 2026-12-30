@@ -81,11 +81,12 @@ tools/                         # 本地工具（不随站点部署）
     ├── index.html · editor.css · editor.js
     └── README.md
 
-.github/workflows/deploy-pages.yml # GitHub Pages 自动部署（推送 main 时发布 site/）
 start-site.bat                     # Windows 纯批处理：直接打开 site/index.html（无需 Python）
 start-site.sh                      # Git Bash / macOS / Linux：本地 HTTP 预览（默认 8080）
 start-editor.bat / start-editor.sh # 一键启动写作台（默认 8787）
 ```
+
+> 另有 `gh-pages` 分支：由 `site/` 通过 `git subtree` 生成，供 GitHub Pages 分支部署使用（根目录带 `.nojekyll`）。
 
 路由采用 **hash 模式**（`#/post/nc-wk176`），静态托管无需任何重写规则；换成 Vue Router 的 `createWebHashHistory` 即可平滑迁移。
 
@@ -242,21 +243,20 @@ comments: { enabled: false, provider: "supabase" },
 
 站点是纯静态的（hash 路由、相对路径），上传 `site/` 目录即可，无需配置 rewrite。
 
-### 7.1 GitHub Pages（已内置 Actions 工作流）
+### 7.1 GitHub Pages（gh-pages 分支部署）
 
-仓库里已经放好 `.github/workflows/deploy-pages.yml`：每次推送到 `main` 且改动涉及 `site/**` 时，自动把 `site/` 发布到 Pages。
+仓库里维护了一个 `gh-pages` 分支，内容就是 `site/` 的静态文件（由 `git subtree` 生成，根目录带 `.nojekyll`）。GitHub Pages 直接从该分支发布，**不依赖 Actions runner**。
 
-1. 推送代码：`git push`（或写作台「发布到 GitHub」）
-2. 打开仓库 **Settings → Pages → Build and deployment**，把 **Source** 选为 **GitHub Actions**（工作流里的 `configure-pages` 带 `enablement: true`，一般会自动开启；若显示的是 "Deploy from a branch" 请手动切到 GitHub Actions）
-3. 打开 **Actions** 标签页，等待 `Deploy site to GitHub Pages` 跑完（约 1 分钟）
-4. 访问 **<https://usedchang.github.io/blog/>**
+1. 打开仓库 **Settings → Pages → Build and deployment**，**Source** 选 **Deploy from a branch**，Branch 选 **`gh-pages`**、目录选 **`/(root)`**，点 **Save**
+2. 等 30–60 秒，访问 **<https://usedchang.github.io/blog/>**
 
-说明：
+更新流程：
 
-- 仓库名是 `blog`，属于 project site，地址会带 `/blog/` 前缀；站内全部是相对路径 + hash 路由，无需改任何配置。
-- GitHub Pages 免费版要求仓库为 **Public**（当前 `usedchang/blog` 已是公开仓库）。
-- 也可以不写工作流、改用分支部署：把 `site/` 的内容放到 `main` 根目录或 `docs/` 再在 Pages 里选分支目录——但那样仓库根目录会混入站点文件，不推荐。
-- 本地预览用 `start-site.bat` / `start-site.sh` 即可；线上效果与 `python tools/site_server.py` 的 HTTP 预览一致。
+- 写作台发布（「发布到 GitHub」）时会自动推送 `main` 并同步 `gh-pages`，无需额外操作；
+- 手动改文件后执行 `git push` 的话，再执行一次 `git subtree push --prefix site origin gh-pages`（或在写作台里点一次发布）；
+- 首次切换时，如果 Actions 里还留着之前卡在 `Queued` 的 `Deploy site to GitHub Pages` 任务，点进去 Cancel 即可。
+
+> 备注：最初用的是 GitHub Actions 工作流（`deploy-pages.yml`），但该仓库的 run 一直排队、长时间不分配 runner，于是改成了更稳妥的 `gh-pages` 分支部署（工作流文件在历史提交 `871b843` 中保留，想换回 Actions 时可参考）。仓库名是 `blog`，属于 project site，地址带 `/blog/` 前缀；站内全部是相对路径 + hash 路由，无需改配置。GitHub Pages 免费版要求仓库为 Public（当前已是公开仓库）。
 
 ### 7.2 自定义域名（可选）
 

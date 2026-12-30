@@ -285,6 +285,19 @@ def git_publish(message):
         log = (log + "\n" + plog).strip()
         if push.returncode != 0:
             return {"ok": False, "error": "已在本地提交，但 push 失败：请检查 SSH key、远程仓库、分支与网络。", "log": log}
+
+        # GitHub Pages 走 gh-pages 分支部署：把 site/ 同步过去（失败只记日志，不影响 main 推送）
+        try:
+            gh = run_git(["subtree", "push", "--prefix", "site", "origin", "gh-pages"], timeout=180)
+            if gh.returncode == 0:
+                log = (log + "\ngh-pages 分支已同步（GitHub Pages 将自动更新）").strip()
+            else:
+                tail = ((gh.stdout or "") + "\n" + (gh.stderr or "")).strip()[-300:]
+                log = (log + "\n[!] gh-pages 同步失败，可手动执行 git subtree push --prefix site origin gh-pages\n" + tail).strip()
+        except subprocess.TimeoutExpired:
+            log = (log + "\n[!] gh-pages 同步超时，可手动执行 git subtree push --prefix site origin gh-pages").strip()
+        except Exception as exc:
+            log = (log + "\n[!] gh-pages 同步异常：" + str(exc)).strip()
         return {"ok": True, "log": log, "staged": staged, "pushed": True}
     except subprocess.TimeoutExpired:
         return {"ok": False, "error": "git 操作超时，请检查网络后重试。"}
