@@ -333,3 +333,4 @@ comments: { enabled: false, provider: "supabase" },
 - 学习计划跨设备同步（目前仅 `localStorage`）
 - 管理后台（题解 / 游记 / 友链的增删改）
 - 多语言、RSS、站点统计（老博客的「CF 每日一题 / 每日统计」可在 Vue 版中补全）
+
