@@ -46,7 +46,7 @@ start-site.bat / .sh           # 一键预览站点
 start-editor.bat / .sh         # 一键启动写作台
 ```
 
-> `gh-pages` 分支：由 `site/` 经 `git subtree` 生成，GitHub Pages 从这里发布。
+> `gh-pages` 分支：由 `site/` 经 `git subtree` 生成，作为 GitHub Pages 的备选发布源。
 
 ## 写文章
 
@@ -62,8 +62,8 @@ start-editor.bat / .sh         # 一键启动写作台
 
 ## 部署
 
-- **GitHub Pages**：`gh-pages` 分支已就绪。仓库 **Settings → Pages → Source** 选 **Deploy from a branch** → Branch 选 `gh-pages`、目录 `/(root)` → Save，约 1 分钟后生效。
-  - 写作台发布会自动同步 `gh-pages`；手动推送时执行 `git subtree push --prefix site origin gh-pages`。
+- **GitHub Pages（GitHub Actions，推荐）**：`.github/workflows/deploy-pages.yml` 会在推送到 `main` 且涉及 `site/**` 时自动发布 `site/`；仓库 **Settings → Pages → Source** 选 **GitHub Actions** 即可。
+  - 备选：仓库同时维护了 `gh-pages` 分支（`site/` 的 subtree，写作台发布时会自动同步）；若 Actions 不可用，把 Source 改成 **Deploy from a branch → `gh-pages` / `(root)`** 即可，手动同步用 `git subtree push --prefix site origin gh-pages`。
 - **自定义域名（可选）**：Settings → Pages → Custom domain 填域名 → Cloudflare 加 `CNAME`（如 `blog` → `usedchang.github.io`）→ 证书签发后勾选 Enforce HTTPS。
 - **Vercel / Cloudflare Pages**：导入仓库，Build command 留空，Output Directory 填 `site`。
 - **自有服务器**：Nginx 指向 `site/` 即可。
