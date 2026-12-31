@@ -2326,50 +2326,184 @@ html[data-theme="dark"] .cf-rank {
   font-family: var(--font-mono);
 }
 
-.cf-days {
+/* GitHub 风格提交热力图 */
+:root {
+  --heat-0: #e7eee8;
+  --heat-1: #c9e4d5;
+  --heat-2: #9fd1b6;
+  --heat-3: #68b18d;
+  --heat-4: #3d8365;
+}
+
+html[data-theme="dark"] {
+  --heat-0: rgba(255, 255, 255, 0.07);
+  --heat-1: #1e4435;
+  --heat-2: #2f6b52;
+  --heat-3: #4f9f7a;
+  --heat-4: #86d2ab;
+}
+
+.cf-heat-wrap {
   display: flex;
-  align-items: flex-end;
-  gap: 5px;
-  height: 118px;
-  margin-top: 6px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px 28px;
+  flex-wrap: wrap;
+  margin-top: 10px;
 }
 
-.cf-day {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  height: 100%;
-  gap: 5px;
+.cf-heat {
+  --cell: 24px;
+  --gap: 5px;
+  flex: none;
 }
 
-.cf-day i {
-  display: block;
-  width: 100%;
-  min-height: 4px;
-  border-radius: 4px 4px 2px 2px;
-  background: linear-gradient(180deg, var(--primary-2), var(--primary));
-  opacity: calc(0.25 + var(--h, 0) * 0.75);
-  transition: transform 0.25s var(--ease-spring), opacity 0.25s;
-}
-
-.cf-day:hover i {
-  transform: scaleY(1.06);
-  opacity: 1;
-}
-
-.cf-day span {
-  font-size: 0.6rem;
+.cf-heat-months {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  column-gap: var(--gap);
+  margin-left: calc(30px + var(--gap));
+  margin-bottom: 7px;
+  height: 1.15em;
+  font-size: 0.72rem;
   color: var(--muted);
-  font-family: var(--font-mono);
   white-space: nowrap;
 }
 
-.cf-day.is-zero i {
-  background: var(--line-2);
-  opacity: 0.5;
+.cf-heat-months span {
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.cf-heat-body {
+  display: flex;
+  gap: var(--gap);
+}
+
+.cf-heat-dows {
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  row-gap: var(--gap);
+  width: 30px;
+  flex: none;
+  font-size: 0.68rem;
+  line-height: var(--cell);
+  color: var(--muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cf-heat-grid {
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  grid-auto-flow: column;
+  grid-auto-columns: var(--cell);
+  gap: var(--gap);
+}
+
+.cf-cell {
+  display: block;
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 5px;
+  background: var(--heat-0);
+}
+
+.cf-cell.is-empty {
+  background: transparent;
+}
+
+.cf-cell.lv-0 {
+  background: var(--heat-0);
+}
+
+.cf-cell.lv-1 {
+  background: var(--heat-1);
+}
+
+.cf-cell.lv-2 {
+  background: var(--heat-2);
+}
+
+.cf-cell.lv-3 {
+  background: var(--heat-3);
+}
+
+.cf-cell.lv-4 {
+  background: var(--heat-4);
+}
+
+.cf-heat-grid .cf-cell:not(.is-empty) {
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.2s;
+}
+
+.cf-heat-grid .cf-cell:not(.is-empty):hover {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2px var(--primary-2);
+}
+
+.cf-heat-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.cf-heat-legend {
+  --cell: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.cf-heat-legend span {
+  margin: 0 4px;
+}
+
+.cf-heat-legend .cf-cell {
+  border-radius: 3px;
+}
+
+.cf-heat-stats {
+  display: grid;
+  gap: 10px;
+  flex: 1;
+  min-width: 150px;
+  align-content: center;
+}
+
+.cf-heat-stats div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--primary-tint);
+  border: 1px solid var(--line);
+}
+
+.cf-heat-stats b {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  line-height: 1;
+  color: var(--primary-deep);
+}
+
+.cf-heat-stats span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .cf-heat {
+    --cell: 20px;
+    --gap: 4px;
+  }
+  .cf-heat-stats {
+    min-width: 100%;
+  }
 }
 
 .cf-diff {

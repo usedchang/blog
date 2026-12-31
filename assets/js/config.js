@@ -172,6 +172,14 @@ window.BLOG_CONFIG = {
     },
   ],
 
+  /* ---------- 文章占位封面（未设置 cover 时按分类兜底；替换同名文件即可换图） ---------- */
+  placeholderCovers: {
+    solution: ["assets/img/covers/cover-solution.webp", "assets/img/covers/cover-solution-2.webp"],
+    notes: ["assets/img/covers/cover-notes.webp", "assets/img/covers/cover-notes-2.webp"],
+    travel: ["assets/img/covers/cover-travel.webp", "assets/img/covers/cover-travel-2.webp"],
+    essay: ["assets/img/covers/cover-essay.webp", "assets/img/covers/cover-essay-2.webp"],
+  },
+
   /* ---------- CF 统计演示数据（接入后端后替换） ---------- */
   cfDemo: {
     handle: "usedchang",

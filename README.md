@@ -58,7 +58,7 @@ start-editor.bat / .sh         # 一键启动写作台
   - 字段：`slug` `title` `excerpt` `date` `category` `tags` `body` `cover` `pinned` `math` `draft` `likes` `updated`
   - 正文是 Markdown：`##` 标题、`**粗体**`、`` `行内代码` ``、`~~~cpp` 代码块、表格、`::: note 标题 … :::` 提示块（`note` / `tip` / `warn` / `danger`）、`$$ … $$` 公式（需 `math: true`）、`![alt](路径 "图注")` 图片
 - 站点信息 / 分类 / 友链 / 关于页 / 首页文案：`site/assets/js/config.js`
-- 换图：替换 `site/assets/img/` 下同名文件（建议源图宽度 ≥ 显示宽度 × 2）
+- 换图：替换 `site/assets/img/` 下同名文件（建议源图宽度 ≥ 显示宽度 × 2）；未设置 `cover` 的文章会按分类取 `assets/img/covers/` 下的占位封面（对应 `config.js` 的 `placeholderCovers`）
 
 ## 部署
 
