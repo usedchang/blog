@@ -75,6 +75,6 @@ start-editor.bat / .sh         # 一键启动写作台
 ## 素材与许可
 
 - 若叶睦同人插画来源于网络公开检索（motionbgs 4K 原图、acg17 收录的 Pixiv 作品、元气壁纸预览帧），仅作个人非商业展示，版权归原作者；替换 `site/assets/img/` 同名文件即可换图。
-- 标题字体（霞鹜文楷屏幕版）与 KaTeX 通过 unpkg 异步加载，离线自动回退。
+- 标题字体（霞鹜文楷屏幕版，`assets/fonts/lxgwwenkai/`）与 KaTeX（`assets/vendor/katex/`）已自托管，不再依赖外部 CDN；离线时标题回退系统楷体。
 - 示例文章为原创占位内容，可按需替换。
 

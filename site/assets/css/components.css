@@ -394,8 +394,6 @@ html[data-theme="dark"] .filter-chip.is-active {
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
 }
 
 .filter-search {
@@ -582,8 +580,6 @@ html[data-theme="dark"] .page-btn.is-active {
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
 }
 
 .widget-head {
@@ -1083,8 +1079,6 @@ html[data-theme="dark"] .announce-icon {
   background: var(--surface-strong);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-lg);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  backdrop-filter: blur(22px) saturate(140%);
 }
 
 .article-tools {
@@ -1160,8 +1154,6 @@ html[data-theme="dark"] .announce-icon {
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
   scrollbar-width: none;
 }
 
@@ -3690,8 +3682,6 @@ html[data-theme="dark"] .exp-body .medal-iron {
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
   margin-bottom: 18px;
 }
 
