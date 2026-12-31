@@ -130,8 +130,10 @@
       }
     });
 
+    /* 提交热力图窗口：近 16 周（112 天），按周一对齐后正好铺满卡片 */
+    var HEAT_DAYS = 112;
     var dailyCounts = [];
-    for (var i = 29; i >= 0; i--) {
+    for (var i = HEAT_DAYS - 1; i >= 0; i--) {
       var dd = new Date(today.getTime() - i * 86400000);
       dailyCounts.push(subByDay[S.toISO(dd)] || 0);
     }
@@ -559,7 +561,9 @@
       '<section class="cf-card reveal">' +
       "<h3>" +
       icon("calendar") +
-      "近 30 天提交" +
+      (m.dailyCounts.length >= 56 && m.dailyCounts.length % 7 === 0
+        ? "近 " + m.dailyCounts.length / 7 + " 周提交"
+        : "近 " + m.dailyCounts.length + " 天提交") +
       '<span class="chip chip-cat">共 ' +
       totalDaily +
       " 次</span></h3>" +

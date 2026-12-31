@@ -2326,7 +2326,7 @@ html[data-theme="dark"] .cf-rank {
   font-family: var(--font-mono);
 }
 
-/* GitHub 风格提交热力图 */
+/* GitHub 风格提交热力图（铺满卡片宽度，方块自适应保持正方） */
 :root {
   --heat-0: #e7eee8;
   --heat-1: #c9e4d5;
@@ -2344,27 +2344,22 @@ html[data-theme="dark"] {
 }
 
 .cf-heat-wrap {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px 28px;
-  flex-wrap: wrap;
   margin-top: 10px;
 }
 
 .cf-heat {
-  --cell: 24px;
   --gap: 5px;
-  flex: none;
+  --dow: 32px;
+  width: 100%;
 }
 
 .cf-heat-months {
   display: grid;
-  grid-template-columns: repeat(var(--cols), var(--cell));
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   column-gap: var(--gap);
-  margin-left: calc(30px + var(--gap));
+  margin-left: calc(var(--dow) + var(--gap));
   margin-bottom: 7px;
-  height: 1.15em;
+  height: 1.1em;
   font-size: 0.72rem;
   color: var(--muted);
   white-space: nowrap;
@@ -2377,34 +2372,41 @@ html[data-theme="dark"] {
 
 .cf-heat-body {
   display: flex;
+  align-items: stretch;
   gap: var(--gap);
 }
 
 .cf-heat-dows {
   display: grid;
-  grid-template-rows: repeat(7, var(--cell));
+  grid-template-rows: repeat(7, minmax(0, 1fr));
   row-gap: var(--gap);
-  width: 30px;
+  width: var(--dow);
   flex: none;
   font-size: 0.68rem;
-  line-height: var(--cell);
   color: var(--muted);
-  text-align: right;
+}
+
+.cf-heat-dows span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   white-space: nowrap;
 }
 
 .cf-heat-grid {
+  flex: 1;
+  min-width: 0;
   display: grid;
-  grid-template-rows: repeat(7, var(--cell));
+  grid-template-rows: repeat(7, auto);
   grid-auto-flow: column;
-  grid-auto-columns: var(--cell);
+  grid-auto-columns: minmax(0, 1fr);
   gap: var(--gap);
 }
 
 .cf-cell {
   display: block;
-  width: var(--cell);
-  height: var(--cell);
+  width: 100%;
+  aspect-ratio: 1 / 1;
   border-radius: 5px;
   background: var(--heat-0);
 }
@@ -2438,8 +2440,10 @@ html[data-theme="dark"] {
 }
 
 .cf-heat-grid .cf-cell:not(.is-empty):hover {
-  transform: scale(1.14);
+  transform: scale(1.12);
   box-shadow: 0 0 0 2px var(--primary-2);
+  position: relative;
+  z-index: 2;
 }
 
 .cf-heat-foot {
@@ -2449,7 +2453,6 @@ html[data-theme="dark"] {
 }
 
 .cf-heat-legend {
-  --cell: 12px;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -2462,47 +2465,61 @@ html[data-theme="dark"] {
 }
 
 .cf-heat-legend .cf-cell {
+  width: 12px;
+  height: 12px;
+  aspect-ratio: auto;
   border-radius: 3px;
 }
 
 .cf-heat-stats {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  flex: 1;
-  min-width: 150px;
-  align-content: center;
+  margin-top: 16px;
 }
 
 .cf-heat-stats div {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 14px;
-  border-radius: 12px;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
   background: var(--primary-tint);
   border: 1px solid var(--line);
 }
 
 .cf-heat-stats b {
   font-family: var(--font-display);
-  font-size: 1.32rem;
-  line-height: 1;
+  font-size: 1.34rem;
+  line-height: 1.1;
   color: var(--primary-deep);
 }
 
 .cf-heat-stats span {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (max-width: 560px) {
   .cf-heat {
-    --cell: 20px;
     --gap: 4px;
+    --dow: 26px;
   }
-  .cf-heat-stats {
-    min-width: 100%;
+  .cf-cell {
+    border-radius: 4px;
+  }
+  .cf-heat-stats div {
+    padding: 8px 10px;
+  }
+  .cf-heat-stats b {
+    font-size: 1.15rem;
+  }
+  .cf-heat-stats span {
+    font-size: 0.68rem;
   }
 }
 
