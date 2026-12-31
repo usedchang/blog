@@ -80,18 +80,13 @@
     );
   }
 
-  /* 文章封面：优先 post.cover，否则按分类取占位封面（同分类多张按 slug 稳定轮换） */
+  /* 文章封面：优先 post.cover；否则用占位封面（游记/随记有专属图，其余统一默认图） */
   function postCover(post) {
     if (post.cover) return post.cover;
     var map = (cfg && cfg.placeholderCovers) || {};
     var g = post._group && post._group.key;
-    var list = (g && map[g]) || map.essay || [];
-    if (typeof list === "string") list = [list];
-    if (!list.length) return "";
-    var h = 0;
-    var slug = post.slug || "";
-    for (var i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
-    return list[h % list.length];
+    var pick = (g && map[g]) || map.default || "";
+    return typeof pick === "string" ? pick : pick[0] || map.default || "";
   }
 
   function postCard(post, idx) {
