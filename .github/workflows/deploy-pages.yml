@@ -40,6 +40,10 @@ jobs:
         with:
           path: site
 
+      # 给 artifact 上传留几秒同步时间，避免偶发 "No artifacts named github-pages" 报错
+      - name: Wait for artifact
+        run: sleep 8
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
