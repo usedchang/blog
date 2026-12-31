@@ -12,7 +12,7 @@ window.BLOG_CONFIG = {
     authorBio: "憧憬成为人类的 xcpcer",
     email: "2720389735@qq.com",
     since: "2024-06-01",
-    oldBlog: "https://www.usedchang.cn/",
+    oldBlog: "https://www.cnblogs.com/usedchang",
     icp: "",
     heroEyebrow: "WAKABA NOTES · VOL. 2026",
     announcement: {
@@ -24,7 +24,7 @@ window.BLOG_CONFIG = {
       { name: "GitHub", icon: "github", url: "https://github.com/usedchang" },
       { name: "Codeforces", icon: "code", url: "https://codeforces.com/profile/usedchang" },
       { name: "邮箱", icon: "mail", url: "mailto:2720389735@qq.com" },
-      { name: "旧版博客", icon: "external", url: "https://www.usedchang.cn/" },
+      { name: "旧版博客", icon: "external", url: "https://www.cnblogs.com/usedchang" },
     ],
   },
 
@@ -179,8 +179,8 @@ window.BLOG_CONFIG = {
     },
     {
       name: "旧版博客",
-      url: "https://www.usedchang.cn/",
-      desc: "usedchang wiki：上一代的小站，Vue 3 + Supabase 的算法笔记与 CF 统计。",
+      url: "https://www.cnblogs.com/usedchang",
+      desc: "usedchang 的博客园：旧版题解、学习笔记与一些随笔。",
       initial: "旧",
       tone: ["#d9b06a", "#b98a3e"],
     },

@@ -147,6 +147,7 @@
       esc(site.en) +
       "</i></span></a>" +
       '<nav class="main-nav" aria-label="主导航">' +
+      '<span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>' +
       nav +
       "</nav>" +
       '<div class="header-actions">' +
@@ -303,6 +304,34 @@
   /* =======================================================
      导航高亮
      ======================================================= */
+  var navIndicatorLastKey = null;
+
+  function positionNavIndicator(animate) {
+    if (!headerEl) return;
+    var navEl = headerEl.querySelector(".main-nav");
+    if (!navEl) return;
+    var ind = navEl.querySelector(".nav-indicator");
+    if (!ind) return;
+    var active = navEl.querySelector("a.is-active");
+    if (!active) {
+      ind.classList.remove("is-ready");
+      return;
+    }
+    var w = active.offsetWidth;
+    if (!w) return; // 窄屏导航隐藏时不计算
+    var wasVisible = ind.classList.contains("is-ready");
+    var noAnim = !animate || !wasVisible;
+    if (noAnim) ind.classList.add("no-anim");
+    ind.style.width = w + "px";
+    ind.style.height = active.offsetHeight + "px";
+    ind.style.transform = "translate3d(" + active.offsetLeft + "px," + active.offsetTop + "px,0)";
+    if (noAnim) {
+      void ind.offsetWidth;
+      ind.classList.remove("no-anim");
+    }
+    ind.classList.add("is-ready");
+  }
+
   function updateNav(parsed) {
     var activeKey = "";
     if (parsed.path === "/") activeKey = "home";
@@ -316,6 +345,10 @@
     document.querySelectorAll("[data-nav-key]").forEach(function (a) {
       a.classList.toggle("is-active", a.getAttribute("data-nav-key") === activeKey);
     });
+    // 首次定位不播动画；切换页面时让高亮球滑过去
+    var shouldAnimate = navIndicatorLastKey !== null && navIndicatorLastKey !== activeKey;
+    positionNavIndicator(shouldAnimate);
+    navIndicatorLastKey = activeKey;
   }
 
   /* =======================================================
@@ -688,12 +721,60 @@
     };
   }
 
+  /* 首页 Hero 背景预加载：只在首页路由时提前下载，内页不浪费流量 */
+  function heroImageUrl() {
+    return window.matchMedia("(max-width: 900px)").matches
+      ? "assets/img/hero-mutsumi-sm.webp"
+      : "assets/img/hero-mutsumi.webp";
+  }
+
+  function preloadHeroImage() {
+    try {
+      var h = location.hash || "#/";
+      if (!/^#\/(\?|$)/.test(h)) return;
+      if (document.querySelector('link[rel="preload"][data-hero]')) return;
+      var l = document.createElement("link");
+      l.rel = "preload";
+      l.as = "image";
+      l.type = "image/webp";
+      l.href = heroImageUrl();
+      l.setAttribute("data-hero", "");
+      l.setAttribute("fetchpriority", "high");
+      document.head.appendChild(l);
+    } catch (e) {}
+  }
+
   function initHero() {
     var bg = document.getElementById("heroBg");
     var canvas = document.getElementById("heroCanvas");
     var hero = document.getElementById("hero");
     if (!bg || !canvas || !hero) return;
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* 等背景图就绪后再淡入，避免图还没下完动画就播完、出现“啪”地闪出 */
+    var markReady = function () {
+      if (!hero.classList.contains("is-ready")) hero.classList.add("is-ready");
+    };
+    if (reduced) {
+      markReady();
+    } else {
+      var readyDone = false;
+      var finishReady = function () {
+        if (readyDone) return;
+        readyDone = true;
+        markReady();
+      };
+      var probe = new Image();
+      probe.onload = function () {
+        if (probe.decode) probe.decode().then(finishReady, finishReady);
+        else finishReady();
+      };
+      probe.onerror = finishReady;
+      probe.src = heroImageUrl();
+      if (probe.complete && probe.naturalWidth) finishReady();
+      // 兜底：图片极慢或失败时也别让背景一直透明
+      setTimeout(finishReady, 2600);
+    }
     var moveRaf = null;
     var lastX = 0,
       lastY = 0;
@@ -952,6 +1033,7 @@
     }
 
     if (heroCleanup) heroCleanup();
+    if (r.name === "home") preloadHeroImage();
 
     appEl.innerHTML = html;
     appEl.classList.remove("page-enter");
@@ -1007,6 +1089,12 @@
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", S.debounce(updateScrollUI, 150));
+    window.addEventListener(
+      "resize",
+      S.debounce(function () {
+        positionNavIndicator(false);
+      }, 160)
+    );
 
     // 深浅色切换时同步 giscus 评论区主题
     window.addEventListener("wakaba:theme", function () {
@@ -1158,6 +1246,12 @@
     }
     pulseProgress();
     render();
+    // 字体加载完成后导航宽度可能变化，重新定位高亮球
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(function () {
+        positionNavIndicator(false);
+      });
+    }
   }
 
   window.App = {

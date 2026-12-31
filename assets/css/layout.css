@@ -133,14 +133,41 @@ html[data-theme="dark"] .brand-mark {
 }
 
 .main-nav {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 2px;
   margin-inline: auto;
 }
 
+/* 滑动高亮球：跟着 is-active 导航项移动，宽度随文字伸缩 */
+.nav-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  height: 34px;
+  width: 0;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.5s cubic-bezier(0.3, 1.18, 0.46, 1), width 0.5s cubic-bezier(0.3, 1.18, 0.46, 1),
+    opacity 0.25s var(--ease);
+  will-change: transform, width;
+}
+
+.nav-indicator.is-ready {
+  opacity: 1;
+}
+
+.nav-indicator.no-anim {
+  transition: none !important;
+}
+
 .main-nav a {
   position: relative;
+  z-index: 1;
   padding: 8px 13px;
   border-radius: var(--radius-pill);
   font-size: 0.9rem;
@@ -157,8 +184,14 @@ html[data-theme="dark"] .brand-mark {
 
 .main-nav a.is-active {
   color: var(--primary-deep);
-  background: var(--primary-soft);
+  background: transparent;
   font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-indicator {
+    transition: opacity 0.2s var(--ease);
+  }
 }
 
 .header-actions {
@@ -363,6 +396,31 @@ html[data-theme="dark"] .brand-mark {
   transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.04);
   transition: transform 0.6s var(--ease-out), filter 0.6s var(--ease);
   will-change: transform;
+  opacity: 0;
+}
+
+/* 背景图加载完成后：淡入 + 轻微放大回正（scale 独立属性，不影响鼠标视差的 transform） */
+.hero.is-ready .hero-bg {
+  animation: heroBgIn 1.15s var(--ease-out) both;
+}
+
+@keyframes heroBgIn {
+  from {
+    opacity: 0;
+    scale: 1.06;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero.is-ready .hero-bg {
+    animation: none;
+    opacity: 1;
+    scale: 1;
+  }
 }
 
 html[data-theme="dark"] .hero-bg {

@@ -1404,7 +1404,7 @@
       "</a></dd></div>" +
       "<div><dt>旧版博客</dt><dd><a href=\"" +
       esc(site.oldBlog) +
-      '" target="_blank" rel="noopener">usedchang.cn</a></dd></div>' +
+      '" target="_blank" rel="noopener">cnblogs.com/usedchang</a></dd></div>' +
       "<div><dt>GitHub</dt><dd><a href=\"https://github.com/usedchang\" target=\"_blank\" rel=\"noopener\">github.com/usedchang</a></dd></div>" +
       "<div><dt>Codeforces</dt><dd><a href=\"https://codeforces.com/profile/usedchang\" target=\"_blank\" rel=\"noopener\">usedchang</a></dd></div>" +
       "</dl></section>" +
