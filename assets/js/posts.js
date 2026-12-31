@@ -602,6 +602,7 @@ void sieve(int n) {
     date: "2026-08-12",
     category: "datastructure",
     tags: ["数据结构", "并查集", "模板"],
+    cover: "assets/img/uploads/oip-2.webp",
     likes: 22,
     body: `## 普通并查集
 
