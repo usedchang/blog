@@ -1463,6 +1463,16 @@ html[data-theme="dark"] .announce-icon {
   flex: none;
 }
 
+.giscus-host {
+  min-height: 140px;
+  margin-top: 6px;
+}
+
+.giscus-host .giscus,
+.giscus-host .giscus-frame {
+  width: 100%;
+}
+
 .comment-hint {
   display: flex;
   align-items: center;
@@ -3617,6 +3627,36 @@ html[data-theme="dark"] {
   vertical-align: 2px;
 }
 
+.exp-body .medal-silver {
+  color: #5b6b78;
+  background: rgba(120, 140, 160, 0.16);
+}
+
+.exp-body .medal-bronze {
+  color: #8a5a2e;
+  background: rgba(180, 115, 60, 0.16);
+}
+
+.exp-body .medal-iron {
+  color: #5f7267;
+  background: rgba(95, 114, 103, 0.14);
+}
+
+html[data-theme="dark"] .exp-body .medal-silver {
+  color: #c3d2dd;
+  background: rgba(150, 175, 195, 0.16);
+}
+
+html[data-theme="dark"] .exp-body .medal-bronze {
+  color: #e0b184;
+  background: rgba(200, 140, 85, 0.16);
+}
+
+html[data-theme="dark"] .exp-body .medal-iron {
+  color: #9fb1a6;
+  background: rgba(160, 178, 168, 0.14);
+}
+
 .skill-cloud {
   display: flex;
   flex-wrap: wrap;
@@ -4349,55 +4389,4 @@ html[data-theme="dark"] .cf-rank {
   height: 0.95rem;
   vertical-align: -2px;
   color: var(--gold);
-}
-
-/* =========================================================
-   试验：内容块去描边（只把边框透明化，保留占位不影响布局；悬停描边保留）
-   ========================================================= */
-.glass,
-.card,
-.post-card,
-.pinned-card,
-.widget,
-.side-card,
-.article-card,
-.article-toc,
-.toc-mobile,
-.author-box,
-.post-nav a,
-.related-card,
-.heatmap-card,
-.cat-card,
-.cat-sub,
-.tag-cloud-big,
-.tag-big,
-.cf-card,
-.cf-heat-stats div,
-.stat-card,
-.cal-card,
-.plan-editor,
-.plan-side-card,
-.friend-card,
-.apply-card,
-.about-hero,
-.about-block,
-.leaf-quote,
-.cf-live,
-.cf-rank,
-.quick-item,
-.filter-bar,
-.login-card,
-.search-panel,
-.drawer-profile,
-.header-inner,
-.prose blockquote,
-.prose .table-wrap,
-.callout,
-.empty-state,
-.random-btn,
-.post-nav-ghost,
-.comment-box,
-.comment-fake-input,
-.pe-add {
-  border-color: transparent;
 }

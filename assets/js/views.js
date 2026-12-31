@@ -452,7 +452,7 @@
       '<a class="btn btn-primary btn-lg" href="#/posts">开始阅读' +
       icon("arrow-right", "icon-arrow") +
       "</a>" +
-      '<a class="btn btn-ghost btn-lg" href="#/about">认识我</a>' +
+      '<a class="btn btn-ghost btn-lg" href="#/about">关于我</a>' +
       "</div>" +
       '<div class="hero-stats">' +
       "<div><b>" +
@@ -880,24 +880,23 @@
         "</nav></details>"
       : "";
 
-    var commentsHtml = cfg.comments.enabled
-      ? ""
-      : '<div class="comments-block" id="comments">' +
+    var commentsCfg = cfg.comments || {};
+    var commentsHtml = "";
+    if (commentsCfg.enabled && commentsCfg.provider === "giscus") {
+      commentsHtml =
+        '<div class="comments-block" id="comments">' +
         '<div class="comments-head">' +
         icon("message") +
         "<h3>评论</h3>" +
-        '<span class="chip chip-gold">待接入 Supabase</span></div>' +
-        '<div class="comment-box">' +
-        '<div class="comment-avatar">' +
-        icon("user") +
-        "</div>" +
-        '<div class="comment-fake-input"><span>登录后参与讨论，说说你的想法…</span>' +
-        '<a class="btn btn-soft btn-sm" href="#/login">去登录</a></div>' +
-        "</div>" +
+        '<span class="chip chip-gold">GitHub 登录后发言</span></div>' +
+        '<div class="giscus-host" id="giscusHost" data-giscus-term="' +
+        esc(p.slug) +
+        '"></div>' +
         '<p class="comment-hint">' +
         icon("info") +
-        "评论服务尚未接入，当前为界面占位；后续会支持 Markdown 与登录用户发言。</p>" +
+        "评论由 GitHub Discussions 提供，使用 GitHub 账号登录后即可发言与回复。</p>" +
         "</div>";
+    }
 
     return (
       '<article class="post-page">' +
@@ -1090,6 +1089,69 @@
     );
   }
 
+  /* ---------- giscus 评论（按文章 slug 映射，滚动到附近再加载） ---------- */
+  var giscusObserver = null;
+  var giscusLoadedTerm = null;
+
+  function giscusTheme() {
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "transparent_dark" : "light";
+  }
+
+  function loadGiscus(host) {
+    var term = host.getAttribute("data-giscus-term") || "";
+    if (giscusLoadedTerm === term) return;
+    giscusLoadedTerm = term;
+    var g = (cfg.comments && cfg.comments.giscus) || {};
+    host.innerHTML = "";
+    var s = document.createElement("script");
+    s.src = "https://giscus.app/client.js";
+    s.async = true;
+    s.crossOrigin = "anonymous";
+    s.setAttribute("data-repo", g.repo || "");
+    s.setAttribute("data-repo-id", g.repoId || "");
+    s.setAttribute("data-category", g.category || "");
+    s.setAttribute("data-category-id", g.categoryId || "");
+    s.setAttribute("data-mapping", g.mapping || "specific");
+    s.setAttribute("data-term", term);
+    s.setAttribute("data-strict", g.strict || "0");
+    s.setAttribute("data-reactions-enabled", g.reactionsEnabled || "1");
+    s.setAttribute("data-emit-metadata", "0");
+    s.setAttribute("data-input-position", g.inputPosition || "bottom");
+    s.setAttribute("data-theme", giscusTheme());
+    s.setAttribute("data-lang", g.lang || "zh-CN");
+    host.appendChild(s);
+  }
+
+  function initGiscus() {
+    if (giscusObserver) {
+      giscusObserver.disconnect();
+      giscusObserver = null;
+    }
+    giscusLoadedTerm = null;
+    var commentsCfg = cfg.comments || {};
+    if (!commentsCfg.enabled || commentsCfg.provider !== "giscus") return;
+    var host = document.getElementById("giscusHost");
+    if (!host) return;
+    if (!("IntersectionObserver" in window)) {
+      loadGiscus(host);
+      return;
+    }
+    giscusObserver = new IntersectionObserver(
+      function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            giscusObserver.disconnect();
+            giscusObserver = null;
+            loadGiscus(host);
+            break;
+          }
+        }
+      },
+      { rootMargin: "500px 0px" }
+    );
+    giscusObserver.observe(host);
+  }
+
   function mountPost(route) {
     var p = S.getPost(route.params.slug);
     if (!p) return;
@@ -1110,6 +1172,7 @@
         } catch (e) {}
       });
     }
+    initGiscus();
   }
 
   /* =======================================================

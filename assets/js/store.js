@@ -345,6 +345,9 @@
       try {
         localStorage.setItem("wakaba-theme", t);
       } catch (e) {}
+      try {
+        window.dispatchEvent(new CustomEvent("wakaba:theme", { detail: t }));
+      } catch (e) {}
       return t;
     },
     toggle: function () {
