@@ -434,18 +434,27 @@
 
       // 数学块 $$ ... $$（交给 KaTeX auto-render 处理）
       if (/^\s*\$\$/.test(line)) {
-        var mathLines = [line];
+        var mathLines = [];
         var firstTrim = line.trim();
-        var closed = firstTrim.length > 4 && /\$\$\s*$/.test(firstTrim);
-        i++;
-        while (!closed && i < n) {
-          mathLines.push(lines[i]);
-          if (/\$\$\s*$/.test(lines[i].trim())) {
-            closed = true;
-            i++;
-            break;
-          }
+        var closed = false;
+        // 单行形式：$$ x = 1 $$
+        if (firstTrim.length > 4 && firstTrim.slice(0, 2) === "$$" && firstTrim.slice(-2) === "$$") {
+          mathLines.push(firstTrim);
+          closed = true;
           i++;
+        } else {
+          mathLines.push(line);
+          i++;
+          // 多行形式：闭合行必须是单独一行 $$（避免把相邻公式的 $$$$ 误当闭合）
+          while (i < n) {
+            mathLines.push(lines[i]);
+            if (lines[i].trim() === "$$") {
+              closed = true;
+              i++;
+              break;
+            }
+            i++;
+          }
         }
         out += '<div class="math-block">' + escapeText(mathLines.join("\n")) + "</div>";
         continue;

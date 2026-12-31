@@ -871,13 +871,21 @@ void solve(){
 
 $$
 B_i= \\sum _{i \\mid j,j=1}^n x_j
-$$$$
+$$
+
+$$
 x_i= \\sum _{i \\mid j}^n \\mu(j/i)B_j
-$$$$
+$$
+
+$$
 x_i= \\sum _{k=1}^{\\lfloor \\frac{n}{i} \\rfloor}\\mu(k)B_{ik}
-$$$$
+$$
+
+$$
 x_i= \\sum _{k=1}^{\\lfloor \\frac{n}{i} \\rfloor}\\mu(k)(C-A_{ik})
-$$$$
+$$
+
+$$
 x_i= C\\sum _{k=1}^{\\lfloor \\frac{n}{i} \\rfloor}\\mu(k)- \\sum _{k=1}^{\\lfloor \\frac{n}{i} \\rfloor}\\mu{(k)}A_{ik}
 $$
 
@@ -2407,10 +2415,12 @@ void solve(){
 ### 解题思路
 
 > $$
-\\sqrt i + \\sqrt j=\\sqrt k
-$$$$
-i+j+2\\sqrt {i \\times j} = k
-$$
+> \\sqrt i + \\sqrt j=\\sqrt k
+> $$
+>
+> $$
+> i+j+2\\sqrt {i \\times j} = k
+> $$
 >
 > 而要满足这个等式存在两个条件：  
 > 1.$i \\times j \\leq n$  
@@ -5155,13 +5165,13 @@ int main(){
 > 则有
 >
 > $$
-\\begin{cases}
-p_0 = 1  & \\quad \\text i = 0\\\\
-q_0 = 0  & \\quad \\text i = 0\\\\
-p_i = \\text{pre}_p \\cdot \\left( \\frac{(n-1)(n-1) + 1 \\cdot 1}{n \\cdot n} \\right) + \\text{pre}_q \\cdot \\left( \\frac{2}{n \\cdot n} \\right) & \\quad \\text i > 0 \\\\
-q_i = \\text{pre}_p \\cdot \\left( \\frac{2(n-1) \\cdot 1}{n \\cdot n} \\right) + \\text{pre}_q \\cdot \\left( \\frac{n \\cdot n - 2}{n \\cdot n} \\right) & \\quad \\text i > 0 \\\\
-\\end{cases}
-$$
+> \\begin{cases}
+> p_0 = 1  & \\quad \\text i = 0\\\\
+> q_0 = 0  & \\quad \\text i = 0\\\\
+> p_i = \\text{pre}_p \\cdot \\left( \\frac{(n-1)(n-1) + 1 \\cdot 1}{n \\cdot n} \\right) + \\text{pre}_q \\cdot \\left( \\frac{2}{n \\cdot n} \\right) & \\quad \\text i > 0 \\\\
+> q_i = \\text{pre}_p \\cdot \\left( \\frac{2(n-1) \\cdot 1}{n \\cdot n} \\right) + \\text{pre}_q \\cdot \\left( \\frac{n \\cdot n - 2}{n \\cdot n} \\right) & \\quad \\text i > 0 \\\\
+> \\end{cases}
+> $$
 >
 > 注意维护取模998244353暴力转移就好了，复杂度O(k)
 

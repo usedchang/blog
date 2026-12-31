@@ -1045,7 +1045,7 @@
       var p = S.getPost(r.params.slug);
       if (p) title = p.title;
     }
-    document.title = r.name === "home" ? cfg.site.title + " · " + cfg.site.tagline : title + " · " + cfg.site.title;
+    document.title = cfg.site.title;
 
     updateNav(parsed);
     closeDrawer();
