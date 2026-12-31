@@ -34,6 +34,10 @@ SITE = ROOT / "site"
 POSTS_JS = SITE / "assets" / "js" / "posts.js"
 CONFIG_JS = SITE / "assets" / "js" / "config.js"
 UPLOAD_DIR = SITE / "assets" / "img" / "uploads"
+COVERS_DIR = SITE / "assets" / "img" / "covers"
+BACKUP_DIR = EDITOR_DIR / ".backups"
+MAX_BACKUPS = 30
+IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".svg"}
 
 MAX_BODY = 30 * 1024 * 1024            # 30 MB
 MAX_UPLOAD = 20 * 1024 * 1024
@@ -133,10 +137,40 @@ def serialize_posts(posts) -> str:
     return "\n".join(lines)
 
 
+def _prune_backups():
+    try:
+        files = sorted(BACKUP_DIR.glob("posts-*.js"))
+        for f in files[:-MAX_BACKUPS]:
+            f.unlink(missing_ok=True)
+    except Exception:
+        pass
+
+
+def _save_backup(content):
+    """把旧的 posts.js 存一份带时间戳的备份，方便误操作后找回。"""
+    if content is None:
+        return None
+    try:
+        BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+        name = "posts-%s.js" % datetime.now().strftime("%Y%m%d-%H%M%S")
+        target = BACKUP_DIR / name
+        n = 2
+        while target.exists():
+            target = BACKUP_DIR / ("posts-%s-%d.js" % (datetime.now().strftime("%Y%m%d-%H%M%S"), n))
+            n += 1
+        target.write_text(content, encoding="utf-8", newline="\n")
+        _prune_backups()
+        return target.name
+    except Exception:
+        return None
+
+
 def write_posts(posts):
     """写回 posts.js：先备份，写后立刻用 Node 重新加载校验，失败则回滚。"""
     with _write_lock:
         old = POSTS_JS.read_text(encoding="utf-8") if POSTS_JS.exists() else None
+        if old is not None:
+            _save_backup(old)
         content = serialize_posts(posts)
         tmp = POSTS_JS.with_suffix(".js.tmp")
         tmp.write_text(content, encoding="utf-8", newline="\n")
@@ -239,16 +273,42 @@ def git_info():
     elif remote:
         cnt = run_git(["rev-list", "--count", "HEAD"]).stdout.strip()
         ahead = int(cnt) if cnt.isdigit() else 0
+    web_url, repo = _remote_web_url(remote)
     return {
         "isRepo": True,
         "branch": branch or "—",
         "changes": len(lines),
         "files": [l[:120] for l in lines[:30]],
         "remote": remote,
+        "webUrl": web_url,
+        "repo": repo,
         "hasUpstream": has_upstream,
         "ahead": ahead,
         "lastCommit": last,
     }
+
+
+def _remote_web_url(remote):
+    """从 git remote（ssh / https）推导 GitHub 网页地址与 user/repo。"""
+    remote = (remote or "").strip()
+    if not remote:
+        return "", ""
+    m = re.match(r"^(?:https?://|ssh://git@|git@)(?:www\.)?github\.com[:/]+([^/]+)/([^/]+?)(?:\.git)?/?$", remote)
+    if not m:
+        return "", ""
+    repo = "%s/%s" % (m.group(1), m.group(2))
+    return "https://github.com/" + repo, repo
+
+
+def _alt_remote_url(remote):
+    """ssh ↔ https 互相兜底：SSH 被墙/超时时用 HTTPS，反之亦然。"""
+    remote = (remote or "").strip()
+    web, _ = _remote_web_url(remote)
+    if not web:
+        return ""
+    if remote.startswith(("http://", "https://")):
+        return "git@github.com:%s.git" % web.replace("https://github.com/", "")
+    return web + ".git"
 
 
 def git_publish(message):
@@ -284,20 +344,41 @@ def git_publish(message):
         plog = (push.stdout + "\n" + push.stderr).strip()
         log = (log + "\n" + plog).strip()
         if push.returncode != 0:
-            return {"ok": False, "error": "已在本地提交，但 push 失败：请检查 SSH key、远程仓库、分支与网络。", "log": log}
+            # 主通道失败（常见于 SSH 端口被重置）：自动换另一种协议再试一次
+            alt = _alt_remote_url(info.get("remote"))
+            if alt:
+                log = (log + "\n[!] 首次推送失败，改用备用地址重试：" + alt).strip()
+                retry = run_git(["push", alt, "%s:refs/heads/%s" % (branch, branch)], timeout=180)
+                rlog = ((retry.stdout or "") + "\n" + (retry.stderr or "")).strip()
+                log = (log + "\n" + rlog).strip()
+                if retry.returncode == 0:
+                    push = retry
+                    log = (log + "\n✓ 已通过备用地址（HTTPS）推送成功").strip()
+                else:
+                    return {
+                        "ok": False,
+                        "error": "已在本地提交，但 push 失败：SSH 与 HTTPS 都没推上去，请检查网络 / 凭据后重试。",
+                        "log": log,
+                    }
+            else:
+                return {"ok": False, "error": "已在本地提交，但 push 失败：请检查 SSH key、远程仓库、分支与网络。", "log": log}
 
-        # GitHub Pages 走 gh-pages 分支部署：把 site/ 同步过去（失败只记日志，不影响 main 推送）
+        # 备选发布源：把 site/ 同步到 gh-pages（失败只记日志，不影响 main 推送）
         try:
             gh = run_git(["subtree", "push", "--prefix", "site", "origin", "gh-pages"], timeout=180)
+            if gh.returncode != 0:
+                alt = _alt_remote_url(info.get("remote"))
+                if alt:
+                    gh = run_git(["subtree", "push", "--prefix", "site", alt, "gh-pages"], timeout=180)
             if gh.returncode == 0:
-                log = (log + "\ngh-pages 分支已同步（GitHub Pages 将自动更新）").strip()
+                log = (log + "\ngh-pages 分支已同步（备选发布源已更新）").strip()
             else:
                 tail = ((gh.stdout or "") + "\n" + (gh.stderr or "")).strip()[-300:]
-                log = (log + "\n[!] gh-pages 同步失败，可手动执行 git subtree push --prefix site origin gh-pages\n" + tail).strip()
+                log = (log + "\n[!] gh-pages 同步失败（不影响线上，Vercel / Actions 走 main），可手动执行 git subtree push --prefix site origin gh-pages\n" + tail).strip()
         except subprocess.TimeoutExpired:
-            log = (log + "\n[!] gh-pages 同步超时，可手动执行 git subtree push --prefix site origin gh-pages").strip()
+            log = (log + "\n[!] gh-pages 同步超时（不影响线上）").strip()
         except Exception as exc:
-            log = (log + "\n[!] gh-pages 同步异常：" + str(exc)).strip()
+            log = (log + "\n[!] gh-pages 同步异常（不影响线上）：" + str(exc)).strip()
         return {"ok": True, "log": log, "staged": staged, "pushed": True}
     except subprocess.TimeoutExpired:
         return {"ok": False, "error": "git 操作超时，请检查网络后重试。"}
@@ -335,6 +416,13 @@ def save_upload(filename, data_url):
 # --------------------------------------------------------------------------
 # HTTP 服务
 # --------------------------------------------------------------------------
+class EditorHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    # Windows 上 SO_REUSEADDR 允许多个进程绑同一端口，会导致端口占用检测失效；
+    # 这里在 Windows 关闭它，保证端口冲突时能自动顺延到下一个端口。
+    allow_reuse_address = os.name != "nt"
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "WakabaEditor/1.0"
 
@@ -405,6 +493,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/state":
             self.api_state()
             return
+        if path == "/api/backups":
+            self.api_backups()
+            return
+        if path == "/api/uploads":
+            self.api_uploads()
+            return
         self._send(404, "Not found", "text/plain; charset=utf-8")
 
     def do_HEAD(self):
@@ -427,6 +521,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.api_delete_post(body)
             elif path == "/api/upload":
                 self.api_upload(body)
+            elif path == "/api/restore":
+                self.api_restore(body)
             elif path == "/api/publish":
                 res = git_publish(body.get("message"))
                 self._json(res, 200 if res.get("ok") else 400)
@@ -506,7 +602,74 @@ class Handler(BaseHTTPRequestHandler):
 
     def api_upload(self, body):
         path = save_upload(body.get("filename"), body.get("dataUrl"))
-        self._json({"ok": True, "path": path})
+        target = SITE / path
+        self._json({"ok": True, "path": path, "size": target.stat().st_size if target.exists() else 0})
+
+    def api_backups(self):
+        items = []
+        if BACKUP_DIR.exists():
+            files = sorted(BACKUP_DIR.glob("posts-*.js"), key=lambda f: f.stat().st_mtime, reverse=True)
+            for f in files[:MAX_BACKUPS]:
+                st = f.stat()
+                items.append(
+                    {
+                        "name": f.name,
+                        "size": st.st_size,
+                        "time": datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d %H:%M:%S"),
+                    }
+                )
+        self._json({"ok": True, "backups": items})
+
+    def api_restore(self, body):
+        name = str(body.get("name") or "").strip()
+        if not re.match(r"^posts-\d{8}-\d{6}(-\d+)?\.js$", name):
+            raise ValueError("备份文件名不合法")
+        src = BACKUP_DIR / name
+        if not src.is_file():
+            raise ValueError("找不到该备份")
+        content = src.read_text(encoding="utf-8")
+        with _write_lock:
+            old = POSTS_JS.read_text(encoding="utf-8") if POSTS_JS.exists() else None
+            if old is not None:
+                _save_backup(old)
+            tmp = POSTS_JS.with_suffix(".js.tmp")
+            tmp.write_text(content, encoding="utf-8", newline="\n")
+            os.replace(tmp, POSTS_JS)
+            try:
+                check = node_eval(POSTS_JS, "window.BLOG_POSTS.length")
+                if not isinstance(check, int):
+                    raise RuntimeError("备份内容校验失败")
+            except Exception as exc:
+                if old is not None:
+                    POSTS_JS.write_text(old, encoding="utf-8", newline="\n")
+                raise RuntimeError("恢复失败，已回滚：" + str(exc))
+        self._json({"ok": True, "posts": load_posts(), "git": git_info()})
+
+    def api_uploads(self):
+        items = []
+        seen = set()
+        for folder, prefix in ((UPLOAD_DIR, "assets/img/uploads/"), (COVERS_DIR, "assets/img/covers/")):
+            if not folder.exists():
+                continue
+            for f in folder.iterdir():
+                if not f.is_file() or f.suffix.lower() not in IMAGE_EXT:
+                    continue
+                rel = prefix + f.name
+                if rel in seen:
+                    continue
+                seen.add(rel)
+                st = f.stat()
+                items.append(
+                    {
+                        "name": f.name,
+                        "path": rel,
+                        "dir": "uploads" if folder == UPLOAD_DIR else "covers",
+                        "size": st.st_size,
+                        "time": datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d %H:%M"),
+                    }
+                )
+        items.sort(key=lambda x: x["time"], reverse=True)
+        self._json({"ok": True, "files": items})
 
 
 # --------------------------------------------------------------------------
@@ -532,8 +695,23 @@ def main():
         print("[x] 未检测到 Node.js。写作台用 Node 读取 / 校验 posts.js，请先安装 Node.js 18+。")
         sys.exit(1)
 
-    url = "http://%s:%d/" % (args.host, args.port)
-    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    server = None
+    port = args.port
+    last_err = None
+    for offset in range(0, 21):
+        port = args.port + offset
+        try:
+            server = EditorHTTPServer((args.host, port), Handler)
+            break
+        except OSError as exc:
+            last_err = exc
+            continue
+    if server is None:
+        print("[x] 端口 %d~%d 都被占用了：%s" % (args.port, args.port + 20, last_err))
+        sys.exit(1)
+    if port != args.port:
+        print("[!] 端口 %d 被占用，已自动改用 %d" % (args.port, port))
+    url = "http://%s:%d/" % (args.host, port)
     print("")
     print("  若叶手记 · 本地写作台")
     print("  ----------------------------------------")

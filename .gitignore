@@ -11,3 +11,6 @@ Thumbs.db
 
 # 本地草稿 / 需求便签（不随仓库发布）
 need.md
+
+# 写作台自动备份
+tools/editor/.backups/
