@@ -484,9 +484,6 @@
       "</span>" +
       "</div>" +
       "</div>" +
-      '<div class="hero-credit">' +
-      esc(site.heroCredit) +
-      "</div>" +
       "</section>" +
       /* Quick entries */
       '<section class="container quick-wrap"><div class="quick-grid">' +
