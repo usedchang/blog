@@ -808,7 +808,7 @@
       var link = document.createElement("link");
       link.id = "katexCss";
       link.rel = "stylesheet";
-      link.href = "https://unpkg.com/katex@0.16.11/dist/katex.min.css";
+      link.href = "assets/vendor/katex/katex.min.css";
       document.head.appendChild(link);
     }
     var tryRender = function () {
@@ -821,11 +821,11 @@
     }
     var script = document.createElement("script");
     script.id = "katexJs";
-    script.src = "https://unpkg.com/katex@0.16.11/dist/katex.min.js";
+    script.src = "assets/vendor/katex/katex.min.js";
     script.async = true;
     script.onload = function () {
       var auto = document.createElement("script");
-      auto.src = "https://unpkg.com/katex@0.16.11/dist/contrib/auto-render.min.js";
+      auto.src = "assets/vendor/katex/contrib/auto-render.min.js";
       auto.onload = tryRender;
       document.head.appendChild(auto);
     };

@@ -544,7 +544,7 @@
       h = 0,
       items = [],
       raf = null,
-      running = true;
+      inView = true;
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function resize() {
@@ -633,7 +633,17 @@
         if (it.type === "leaf") drawLeaf(it, dark);
         else drawSpore(it, dark);
       }
-      if (running && !reduced) raf = requestAnimationFrame(frame);
+      raf = null;
+      if (!reduced && !document.hidden && inView) raf = requestAnimationFrame(frame);
+    }
+
+    function start() {
+      if (raf == null && !reduced && !document.hidden && inView) raf = requestAnimationFrame(frame);
+    }
+
+    function stop() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
     }
 
     resize();
@@ -646,22 +656,32 @@
       if (reduced) frame();
     }, 200);
     var onVis = function () {
-      if (document.hidden) {
-        running = false;
-        if (raf) cancelAnimationFrame(raf);
-        raf = null;
-      } else if (!reduced) {
-        running = true;
-        raf = requestAnimationFrame(frame);
-      }
+      if (document.hidden) stop();
+      else start();
     };
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVis);
 
+    // 离开首屏后暂停粒子动画，滚动到其他区域不再占 CPU
+    var io = null;
+    if ("IntersectionObserver" in window) {
+      io = new IntersectionObserver(
+        function (entries) {
+          for (var i = 0; i < entries.length; i++) {
+            inView = entries[i].isIntersecting;
+          }
+          if (inView) start();
+          else stop();
+        },
+        { threshold: 0 }
+      );
+      io.observe(canvas);
+    }
+
     return {
       destroy: function () {
-        running = false;
-        if (raf) cancelAnimationFrame(raf);
+        stop();
+        if (io) io.disconnect();
         window.removeEventListener("resize", onResize);
         document.removeEventListener("visibilitychange", onVis);
       },
@@ -674,18 +694,29 @@
     var hero = document.getElementById("hero");
     if (!bg || !canvas || !hero) return;
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var onMove = function (e) {
-      if (reduced) return;
+    var moveRaf = null;
+    var lastX = 0,
+      lastY = 0;
+    var applyParallax = function () {
+      moveRaf = null;
       var r = hero.getBoundingClientRect();
-      var px = ((e.clientX - r.width / 2) / r.width) * -14;
-      var py = ((e.clientY - r.top - r.height / 2) / r.height) * -10;
+      var px = ((lastX - r.width / 2) / r.width) * -14;
+      var py = ((lastY - r.top - r.height / 2) / r.height) * -10;
       bg.style.setProperty("--px", px.toFixed(1) + "px");
       bg.style.setProperty("--py", py.toFixed(1) + "px");
+    };
+    var onMove = function (e) {
+      if (reduced) return;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (moveRaf == null) moveRaf = requestAnimationFrame(applyParallax);
     };
     hero.addEventListener("mousemove", onMove);
     var handle = startParticles(canvas);
     heroCleanup = function () {
       hero.removeEventListener("mousemove", onMove);
+      if (moveRaf != null) cancelAnimationFrame(moveRaf);
+      moveRaf = null;
       handle.destroy();
       heroCleanup = null;
     };
