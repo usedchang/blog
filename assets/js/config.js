@@ -164,10 +164,10 @@ window.BLOG_CONFIG = {
 
   friends: [
     {
-      name: "林月物语",
-      url: "https://anoth3r.top/",
-      desc: "退役 ACM 选手的算法笔记与生活随记，也是这次改版的灵感来源。",
-      initial: "林",
+      name: "TesLongXiao",
+      url: "https://www.teslongxiao.cn/",
+      desc: "TesLongXiao 的个人主页。",
+      initial: "T",
       tone: ["#7fb8a0", "#4a8b6d"],
     },
     {
