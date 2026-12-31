@@ -1,14 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7dbb9b"/>
-      <stop offset="1" stop-color="#3d7a60"/>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3faf4"/>
+      <stop offset="1" stop-color="#d3e9dc"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#2c6650"/>
+      <stop offset="1" stop-color="#63ab8a"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="#f4f7f0"/>
-  <path d="M32 50V30" stroke="#3d7a60" stroke-width="4" stroke-linecap="round"/>
-  <path d="M32 34c0-11 8-19 20-19 0 12-8 19-20 19Z" fill="url(#g)"/>
-  <path d="M32 40c0-9-7-16-17-16 0 10 7 16 17 16Z" fill="#a8d3b9"/>
-  <circle cx="46" cy="43" r="5" fill="#e8b84a"/>
-  <circle cx="46" cy="43" r="2" fill="#fff6da"/>
+  <rect width="64" height="64" rx="18" fill="url(#tile)"/>
+  <g transform="translate(3.2 3.2) scale(1.2)">
+    <path d="M14.5 33.5C13 20.5 21 10.5 36.5 9c1 15-7.5 24.5-22 24.5Z" fill="url(#leaf)"/>
+    <path d="M15 33C19.8 26 25.6 19 32 13.4" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M14.5 33.5C8.5 33.5 5 29 4.5 22.5 11 22 15 26 14.5 33.5Z" fill="#63ab8a" opacity=".6"/>
+    <path d="M14.5 33.5c-.6 2.4-1.8 4.4-3.6 6" fill="none" stroke="#2c6650" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="36.5" cy="13.5" r="3.6" fill="#d8a23e"/>
+    <circle cx="36.5" cy="13.5" r="1.4" fill="#fff7e0"/>
+  </g>
 </svg>

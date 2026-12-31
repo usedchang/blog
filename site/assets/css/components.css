@@ -4350,3 +4350,54 @@ html[data-theme="dark"] .cf-rank {
   vertical-align: -2px;
   color: var(--gold);
 }
+
+/* =========================================================
+   试验：内容块去描边（只把边框透明化，保留占位不影响布局；悬停描边保留）
+   ========================================================= */
+.glass,
+.card,
+.post-card,
+.pinned-card,
+.widget,
+.side-card,
+.article-card,
+.article-toc,
+.toc-mobile,
+.author-box,
+.post-nav a,
+.related-card,
+.heatmap-card,
+.cat-card,
+.cat-sub,
+.tag-cloud-big,
+.tag-big,
+.cf-card,
+.cf-heat-stats div,
+.stat-card,
+.cal-card,
+.plan-editor,
+.plan-side-card,
+.friend-card,
+.apply-card,
+.about-hero,
+.about-block,
+.leaf-quote,
+.cf-live,
+.cf-rank,
+.quick-item,
+.filter-bar,
+.login-card,
+.search-panel,
+.drawer-profile,
+.header-inner,
+.prose blockquote,
+.prose .table-wrap,
+.callout,
+.empty-state,
+.random-btn,
+.post-nav-ghost,
+.comment-box,
+.comment-fake-input,
+.pe-add {
+  border-color: transparent;
+}

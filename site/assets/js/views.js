@@ -470,19 +470,6 @@
       "</div>" +
       '<a class="hero-scroll" href="#latest" data-action="scroll-latest"><span class="mouse"></span>Scroll · 向下看看</a>' +
       "</div>" +
-      '<div class="hero-note glass">' +
-      '<div class="hero-note-mark">' +
-      icon("quote") +
-      "</div>" +
-      "<p>" +
-      esc(site.heroNote[0]) +
-      "<br>" +
-      esc(site.heroNote[1]) +
-      "</p>" +
-      "<span>" +
-      esc(site.heroNoteBy) +
-      "</span>" +
-      "</div>" +
       "</div>" +
       "</section>" +
       /* Quick entries */
