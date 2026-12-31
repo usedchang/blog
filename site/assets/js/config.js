@@ -16,8 +16,7 @@ window.BLOG_CONFIG = {
     icp: "",
     heroEyebrow: "WAKABA NOTES · VOL. 2026",
     heroNote: ["不忘初心，", "方得始终"],
-    heroNoteBy: "— 若叶手记 · 卷首语",
-    heroCredit: "Illustration · 若叶睦（来源网络，仅作个人博客背景）",
+    heroNoteBy: "— 若叶手记",
     announcement: {
       title: "小小声明",
       text: "除特别注明外，本站文章采用 CC BY-NC-SA 4.0 许可，转载请注明出处。背景插画为若叶睦同人作品，来源于网络，仅作个人非商业展示，侵删。",

@@ -946,7 +946,7 @@ html[data-theme="dark"] .announce-icon {
   overflow: hidden;
   isolation: isolate;
   color: #fff;
-  background: linear-gradient(135deg, #3a6f58 0%, #468069 48%, #569579 100%);
+  background: linear-gradient(135deg, #4b8b70 0%, #589b7f 48%, #6aac8f 100%);
 }
 
 .article-banner-bg {
@@ -964,9 +964,9 @@ html[data-theme="dark"] .announce-icon {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(8, 20, 14, 0.2) 0%, rgba(8, 20, 14, 0.1) 42%, rgba(8, 20, 14, 0.32) 100%),
-    radial-gradient(46rem 30rem at 85% 18%, rgba(170, 225, 195, 0.18), transparent 70%),
-    linear-gradient(90deg, rgba(8, 20, 14, 0.22), rgba(8, 20, 14, 0) 62%);
+    linear-gradient(180deg, rgba(8, 20, 14, 0.14) 0%, rgba(8, 20, 14, 0.06) 42%, rgba(8, 20, 14, 0.26) 100%),
+    radial-gradient(48rem 32rem at 85% 16%, rgba(180, 230, 205, 0.16), transparent 72%),
+    linear-gradient(90deg, rgba(8, 20, 14, 0.14), rgba(8, 20, 14, 0) 62%);
 }
 
 .article-banner.has-cover::before {
