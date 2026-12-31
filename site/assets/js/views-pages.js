@@ -1287,7 +1287,13 @@
           esc(e.year) +
           '</span><div class="exp-body"><b>' +
           esc(e.title) +
-          (e.medal ? '<span class="medal">' + esc(e.medal) + "</span>" : "") +
+          (e.medal
+            ? '<span class="medal medal-' +
+              (e.medal === "金牌" ? "gold" : e.medal === "银牌" ? "silver" : e.medal === "铜牌" ? "bronze" : "iron") +
+              '">' +
+              esc(e.medal) +
+              "</span>"
+            : "") +
           "</b><span>" +
           esc(e.desc) +
           "</span></div></div>"

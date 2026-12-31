@@ -977,6 +977,16 @@
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", S.debounce(updateScrollUI, 150));
 
+    // 深浅色切换时同步 giscus 评论区主题
+    window.addEventListener("wakaba:theme", function () {
+      var frame = document.querySelector("iframe.giscus-frame");
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: S.theme.get() === "dark" ? "transparent_dark" : "light" } } },
+        "https://giscus.app"
+      );
+    });
+
     document.addEventListener("click", function (e) {
       var actionEl = e.target.closest("[data-action]");
       if (actionEl) handleAction(actionEl, e);

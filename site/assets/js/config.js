@@ -28,9 +28,26 @@ window.BLOG_CONFIG = {
     ],
   },
 
-  /* 认证 / 评论：服务端能力先留空，接入 Supabase 时把 enabled 改为 true 并实现 Store.auth / Store.comments 中的桩函数 */
+  /* 认证：仍为界面占位（后续可接 Supabase Auth） */
   auth: { enabled: false, provider: "supabase" },
-  comments: { enabled: false, provider: "supabase" },
+
+  /* 评论：giscus（基于仓库 GitHub Discussions，无需服务器 / 数据库）；先关闭，想开启时把 enabled 改回 true */
+  comments: {
+    enabled: false,
+    provider: "giscus",
+    giscus: {
+      repo: "usedchang/blog",
+      repoId: "R_kgDOWoL4Hw",
+      category: "Announcements",
+      categoryId: "DIC_kwDOWoL4H84DO0o-",
+      // hash 路由下 pathname 永远相同，这里用 specific + 文章 slug，保证每篇文章一个讨论帖
+      mapping: "specific",
+      strict: "0",
+      reactionsEnabled: "1",
+      inputPosition: "bottom",
+      lang: "zh-CN",
+    },
+  },
 
   /* 首页每页文章数、文章页相关推荐数 */
   pageSize: 6,
@@ -251,8 +268,11 @@ window.BLOG_CONFIG = {
       "如果某篇题解刚好帮你调出了一个卡了很久的 bug，或者某篇游记让你想起了某座城市，那就再好不过了。",
     ],
     experience: [
-      { year: "2026", title: "贵州邀请赛 · 银牌", medal: "银牌", desc: "队伍：炫彩猫猫。第一次线下面基队友，也第一次在赛场上把签到题写出了三种错法。" },
-      { year: "2026", title: "浙江省大学生程序设计竞赛", desc: "和省赛的第三次交手，比去年多过了一题，也多吃了一碗片儿川。" },
+      { year: "2026", title: "第 51 届 ICPC 国际大学生程序设计竞赛亚洲区域赛沈阳站", medal: "铁牌", desc: "队伍：炫彩猫猫。ICPC 亚洲区域赛，收获一块铁牌。" },
+      { year: "2026", title: "第 12 届 CCPC 中国大学生程序设计竞赛乐山站", medal: "铁牌", desc: "队伍：炫彩猫猫。CCPC 分站赛，收获一块铁牌。" },
+      { year: "2026", title: "第 51 届 ICPC 国际大学生程序设计竞赛亚洲区域赛成都站", medal: "铁牌", desc: "队伍：炫彩猫猫。ICPC 亚洲区域赛，收获一块铁牌。" },
+      { year: "2026", title: "贵州邀请赛", medal: "银牌", desc: "队伍：炫彩猫猫。第一次打邀请赛，也是第一次坐飞机。" },
+      { year: "2026", title: "浙江省大学生程序设计竞赛", medal: "铜牌", desc: "队伍：炫彩猫猫。第一次打省赛，也是第一次线下赛。" },
       { year: "2026", title: "校程序设计竞赛 · 一等奖", desc: "在校内赛拿到了还不错的成绩，赛后被拉去给学弟学妹讲了两道题。" },
       { year: "2024", title: "开始写博客", desc: "把零散的题解从本地 Markdown 搬到了网上，从此有了这个小站的前身。" },
     ],
