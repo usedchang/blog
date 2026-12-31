@@ -80,21 +80,36 @@
     );
   }
 
+  /* 文章封面：优先 post.cover，否则按分类取占位封面（同分类多张按 slug 稳定轮换） */
+  function postCover(post) {
+    if (post.cover) return post.cover;
+    var map = (cfg && cfg.placeholderCovers) || {};
+    var g = post._group && post._group.key;
+    var list = (g && map[g]) || map.essay || [];
+    if (typeof list === "string") list = [list];
+    if (!list.length) return "";
+    var h = 0;
+    var slug = post.slug || "";
+    for (var i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
+    return list[h % list.length];
+  }
+
   function postCard(post, idx) {
+    var cover = postCover(post);
     return (
       '<article class="post-card reveal" style="--delay:' +
       Math.min(idx || 0, 6) * 55 +
       'ms">' +
       '<a class="post-thumb cover' +
-      (post.cover ? " has-img" : "") +
+      (cover ? " has-img" : "") +
       '" style="' +
       toneStyle(post._cat) +
       '" href="#/post/' +
       post.slug +
       '" aria-hidden="true" tabindex="-1">' +
-      (post.cover
+      (cover
         ? '<img src="' +
-          esc(post.cover) +
+          esc(cover) +
           '" alt="" loading="lazy" decoding="async" />'
         : '<span class="cover-glyph">' +
           esc(post._cat.glyph) +
@@ -413,8 +428,8 @@
         "</div>" +
         "</div>" +
         '<div class="pinned-art">' +
-        (pinned.cover
-          ? '<img src="' + esc(pinned.cover) + '" alt="' + esc(pinned.title) + '">'
+        (postCover(pinned)
+          ? '<img src="' + esc(postCover(pinned)) + '" alt="' + esc(pinned.title) + '">'
           : coverHtml(pinned._cat)) +
         "</div>" +
         "</article>"
@@ -1076,7 +1091,7 @@
                 '<a class="related-card" href="#/post/' +
                 rp.slug +
                 '">' +
-                coverHtml(rp._cat, "", rp.cover) +
+                coverHtml(rp._cat, "", postCover(rp)) +
                 "<b>" +
                 esc(rp.title) +
                 "</b>" +

@@ -326,6 +326,82 @@
     return svg;
   }
 
+  /* GitHub 风格贡献热力图：近 N 天，按周一对齐 */
+  function cfHeatmap(dailyCounts) {
+    var n = dailyCounts.length;
+    var now = new Date();
+    var end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var start = new Date(end.getFullYear(), end.getMonth(), end.getDate() - (n - 1));
+    var byIso = {};
+    for (var i = 0; i < n; i++) {
+      var d0 = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      byIso[S.toISO(d0)] = dailyCounts[i] || 0;
+    }
+    var maxC = Math.max.apply(null, dailyCounts.concat([0]));
+    // 起始列回退到所在周的周一（周一=0）
+    var cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate() - ((start.getDay() + 6) % 7));
+
+    var cells = [];
+    var cols = [];
+    while (cursor <= end) {
+      var inWindow = [];
+      for (var dow = 0; dow < 7; dow++) {
+        var day = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+        var iso = S.toISO(day);
+        if (day < start || day > end) {
+          cells.push('<span class="cf-cell is-empty" aria-hidden="true"></span>');
+        } else {
+          var c = byIso[iso] || 0;
+          var lv = c === 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((c / maxC) * 4)));
+          cells.push('<span class="cf-cell lv-' + lv + '" title="' + iso + " · " + c + ' 次提交"></span>');
+          inWindow.push(day);
+        }
+        cursor.setDate(cursor.getDate() + 1);
+      }
+      cols.push(inWindow);
+    }
+
+    // 月份标签：首列标当月；之后列中出现「1 号」时标新月
+    var months = [];
+    var lastMonth = -1;
+    cols.forEach(function (days, idx) {
+      if (!days.length) return;
+      var labelMonth = -1;
+      days.forEach(function (dd) {
+        if (dd.getDate() === 1) labelMonth = dd.getMonth();
+      });
+      if (idx === 0 && labelMonth === -1) labelMonth = days[0].getMonth();
+      if (labelMonth !== -1 && labelMonth !== lastMonth) {
+        months.push({ idx: idx, label: labelMonth + 1 + "月" });
+        lastMonth = labelMonth;
+      }
+    });
+    var monthHtml = months
+      .map(function (mo) {
+        return '<span style="grid-column:' + (mo.idx + 1) + '">' + mo.label + "</span>";
+      })
+      .join("");
+
+    var dows = ["周一", "", "周三", "", "周五", "", ""]
+      .map(function (t) {
+        return "<span>" + t + "</span>";
+      })
+      .join("");
+
+    return (
+      '<div class="cf-heat" style="--cols:' + cols.length + '">' +
+      '<div class="cf-heat-months" style="--cols:' + cols.length + '">' + monthHtml + "</div>" +
+      '<div class="cf-heat-body">' +
+      '<div class="cf-heat-dows">' + dows + "</div>" +
+      '<div class="cf-heat-grid">' + cells.join("") + "</div>" +
+      "</div>" +
+      '<div class="cf-heat-foot"><div class="cf-heat-legend"><span>Less</span>' +
+      '<i class="cf-cell lv-0"></i><i class="cf-cell lv-1"></i><i class="cf-cell lv-2"></i><i class="cf-cell lv-3"></i><i class="cf-cell lv-4"></i>' +
+      "<span>More</span></div></div>" +
+      "</div>"
+    );
+  }
+
   function renderCfModel(m, isReal) {
     var hist = m.history || [];
     var chartHist = hist.slice(-14);
@@ -337,29 +413,17 @@
     var rankColor = CF_RANK_COLORS[String(m.rank).toLowerCase()] || "#8a8a8a";
     var initial = (m.handle || "?").charAt(0).toUpperCase();
 
-    var bars = m.dailyCounts
-      .map(function (c, i) {
-        var dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (m.dailyCounts.length - 1 - i));
-        var label = i % 5 === 0 || i === m.dailyCounts.length - 1 ? dt.getMonth() + 1 + "/" + dt.getDate() : "";
-        var ratio = maxDaily ? c / maxDaily : 0;
-        return (
-          '<div class="cf-day' +
-          (c ? "" : " is-zero") +
-          '" title="' +
-          S.toISO(dt) +
-          " · " +
-          c +
-          ' 次提交" style="--h:' +
-          ratio.toFixed(2) +
-          '">' +
-          '<i style="height:' +
-          (c ? Math.max(9, Math.round(ratio * 86)) : 5) +
-          '%"></i><span>' +
-          label +
-          "</span></div>"
-        );
-      })
-      .join("");
+    var heat = cfHeatmap(m.dailyCounts);
+    var activeDays = m.dailyCounts.filter(function (c) {
+      return c > 0;
+    }).length;
+    var avgDaily = m.dailyCounts.length ? (totalDaily / m.dailyCounts.length).toFixed(1) : "0.0";
+    var heatStats =
+      '<div class="cf-heat-stats">' +
+      '<div><b>' + activeDays + "</b><span>活跃天数 / " + m.dailyCounts.length + "</span></div>" +
+      '<div><b>' + maxDaily + "</b><span>单日最高提交</span></div>" +
+      '<div><b>' + avgDaily + "</b><span>日均提交</span></div>" +
+      "</div>";
 
     var maxDiff = Math.max.apply(
       null,
@@ -499,8 +563,9 @@
       '<span class="chip chip-cat">共 ' +
       totalDaily +
       " 次</span></h3>" +
-      '<div class="cf-days">' +
-      bars +
+      '<div class="cf-heat-wrap">' +
+      heat +
+      heatStats +
       "</div>" +
       "</section>" +
       '<section class="cf-card reveal">' +
