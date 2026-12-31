@@ -176,7 +176,6 @@ window.BLOG_CONFIG = {
   placeholderCovers: {
     default: "assets/img/covers/default.webp",
     travel: "assets/img/covers/travel.webp",
-    essay: "assets/img/covers/essay.webp",
   },
 
   /* ---------- CF 统计演示数据（接入后端后替换） ---------- */
