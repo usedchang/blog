@@ -79,11 +79,12 @@
 
   var logoSvg =
     '<svg viewBox="0 0 48 48" aria-hidden="true">' +
-    '<path d="M24 40V25" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>' +
-    '<path d="M24 27c0-9 6.5-15 16-15 0 9.5-6.5 15-16 15Z" fill="currentColor" opacity=".92"/>' +
-    '<path d="M24 33c0-7-5.5-12-13.5-12 0 7.5 5.5 12 13.5 12Z" fill="currentColor" opacity=".55"/>' +
-    '<circle cx="35" cy="33" r="4.2" fill="#d8a23e"/>' +
-    '<circle cx="35" cy="33" r="1.6" fill="#fff7e0"/>' +
+    '<path d="M14.5 33.5C13 20.5 21 10.5 36.5 9c1 15-7.5 24.5-22 24.5Z" fill="currentColor"/>' +
+    '<path d="M15 33C19.8 26 25.6 19 32 13.4" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.5" stroke-linecap="round"/>' +
+    '<path d="M14.5 33.5C8.5 33.5 5 29 4.5 22.5 11 22 15 26 14.5 33.5Z" fill="currentColor" opacity=".5"/>' +
+    '<path d="M14.5 33.5c-.6 2.4-1.8 4.4-3.6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<circle cx="36.5" cy="13.5" r="3.6" fill="#d8a23e"/>' +
+    '<circle cx="36.5" cy="13.5" r="1.4" fill="#fff7e0"/>' +
     "</svg>";
 
   /* ---------- 基础工具 ---------- */

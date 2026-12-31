@@ -5,7 +5,7 @@ window.BLOG_CONFIG = {
   site: {
     title: "若叶手记",
     en: "WAKABA NOTES",
-    tagline: "把零散的思路，种成一片叶子。",
+    tagline: "不忘初心，方得始终",
     description:
       "憧憬成为人类的 xcpcer。这里记录算法、题解、游记，以及一些不值一提却舍不得忘的日常。",
     author: "usedchang",
@@ -15,8 +15,6 @@ window.BLOG_CONFIG = {
     oldBlog: "https://www.usedchang.cn/",
     icp: "",
     heroEyebrow: "WAKABA NOTES · VOL. 2026",
-    heroNote: ["不忘初心，", "方得始终"],
-    heroNoteBy: "— 若叶手记",
     announcement: {
       title: "小小声明",
       text: "除特别注明外，本站文章采用 CC BY-NC-SA 4.0 许可，转载请注明出处。背景插画为若叶睦同人作品，来源于网络，仅作个人非商业展示，侵删。",
@@ -174,7 +172,10 @@ window.BLOG_CONFIG = {
   /* ---------- 文章占位封面（未设置 cover 时兜底；替换同名文件即可换图） ---------- */
   placeholderCovers: {
     default: "assets/img/covers/default.webp",
+    solution: "assets/img/covers/solution.webp",
+    notes: "assets/img/covers/default.webp",
     travel: "assets/img/covers/travel.webp",
+    essay: "assets/img/covers/essay.webp",
   },
 
   /* ---------- CF 统计演示数据（接入后端后替换） ---------- */

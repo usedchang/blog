@@ -12,7 +12,6 @@ window.BLOG_POSTS = [
     date: "2026-12-30",
     category: "essay",
     tags: ["年终总结", "碎碎念", "生活"],
-    cover: "assets/img/soft-mutsumi.webp",
     pinned: true,
     likes: 42,
     body: `::: note 写在前面

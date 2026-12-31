@@ -92,15 +92,15 @@
   width: 40px;
   height: 40px;
   border-radius: 14px;
-  background: linear-gradient(140deg, #eef6ef, #d8ebdf);
-  border: 1px solid rgba(74, 139, 109, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  background: linear-gradient(140deg, #f3faf4, #d3e9dc);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 8px 18px -12px rgba(24, 54, 40, 0.35);
   color: var(--primary-deep);
 }
 
 html[data-theme="dark"] .brand-mark {
-  background: linear-gradient(140deg, #1f362b, #16271f);
-  border-color: var(--line-2);
+  background: linear-gradient(140deg, #20392d, #152620);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 18px -12px rgba(0, 0, 0, 0.6);
   color: #a9e0c2;
 }
 
@@ -423,7 +423,7 @@ html[data-theme="dark"] .hero-veil {
 .hero-inner {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 32px;
   padding-top: 108px;
@@ -598,58 +598,6 @@ html[data-theme="dark"] .hero-title {
   border-radius: 2px;
   background: currentColor;
   animation: bounceDown 1.8s var(--ease) infinite;
-}
-
-.hero-note {
-  align-self: end;
-  width: 236px;
-  margin-bottom: 24px;
-  padding: 22px 22px 20px;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.24);
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  box-shadow: 0 24px 50px -30px rgba(24, 54, 40, 0.26);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
-  backdrop-filter: blur(14px) saturate(130%);
-  animation: fadeUp 1s 0.45s var(--ease-out) both;
-}
-
-html[data-theme="dark"] .hero-note {
-  background: rgba(16, 28, 22, 0.3);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.5);
-}
-
-.hero-note-mark {
-  width: 30px;
-  height: 30px;
-  color: var(--primary);
-  opacity: 0.55;
-}
-
-.hero-note p {
-  margin-top: 6px;
-  font-family: var(--font-display);
-  font-size: 1.32rem;
-  line-height: 1.75;
-  letter-spacing: 0.08em;
-  color: rgba(31, 45, 38, 0.8);
-}
-
-.hero-note span {
-  display: block;
-  margin-top: 12px;
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  color: rgba(95, 114, 103, 0.82);
-}
-
-html[data-theme="dark"] .hero-note p {
-  color: rgba(232, 240, 234, 0.84);
-}
-
-html[data-theme="dark"] .hero-note span {
-  color: rgba(162, 178, 168, 0.82);
 }
 
 /* ---------- Quick entries ---------- */
@@ -1747,9 +1695,6 @@ html[data-theme="dark"] .hero-note span {
     grid-template-columns: 1fr;
     padding-top: clamp(292px, 56vw, 408px);
     padding-bottom: 96px;
-  }
-  .hero-note {
-    display: none;
   }
   .hero-bg {
     inset: 0 0 auto 0;
