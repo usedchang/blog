@@ -17,19 +17,23 @@
     return "--c1:" + cat.tone[0] + ";--c2:" + cat.tone[1] + ";--c-ink:" + cat.tone[2];
   }
 
-  function coverHtml(cat, extra) {
+  function coverHtml(cat, extra, img) {
     return (
       '<div class="cover ' +
       (extra || "") +
+      (img ? " has-img" : "") +
       '" style="' +
       toneStyle(cat) +
       '">' +
-      '<span class="cover-glyph">' +
-      esc(cat.glyph) +
-      "</span>" +
-      '<span class="cover-icon">' +
-      icon(cat.icon) +
-      "</span></div>"
+      (img
+        ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" />'
+        : '<span class="cover-glyph">' +
+          esc(cat.glyph) +
+          "</span>" +
+          '<span class="cover-icon">' +
+          icon(cat.icon) +
+          "</span>") +
+      "</div>"
     );
   }
 
@@ -81,17 +85,23 @@
       '<article class="post-card reveal" style="--delay:' +
       Math.min(idx || 0, 6) * 55 +
       'ms">' +
-      '<a class="post-thumb cover" style="' +
+      '<a class="post-thumb cover' +
+      (post.cover ? " has-img" : "") +
+      '" style="' +
       toneStyle(post._cat) +
       '" href="#/post/' +
       post.slug +
       '" aria-hidden="true" tabindex="-1">' +
-      '<span class="cover-glyph">' +
-      esc(post._cat.glyph) +
-      "</span>" +
-      '<span class="cover-icon">' +
-      icon(post._cat.icon) +
-      "</span>" +
+      (post.cover
+        ? '<img src="' +
+          esc(post.cover) +
+          '" alt="" loading="lazy" decoding="async" />'
+        : '<span class="cover-glyph">' +
+          esc(post._cat.glyph) +
+          "</span>" +
+          '<span class="cover-icon">' +
+          icon(post._cat.icon) +
+          "</span>") +
       "</a>" +
       '<div class="post-body">' +
       '<div class="post-meta">' +
@@ -1066,7 +1076,7 @@
                 '<a class="related-card" href="#/post/' +
                 rp.slug +
                 '">' +
-                coverHtml(rp._cat) +
+                coverHtml(rp._cat, "", rp.cover) +
                 "<b>" +
                 esc(rp.title) +
                 "</b>" +
