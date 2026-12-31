@@ -1352,8 +1352,8 @@ html[data-theme="dark"] .announce-icon {
   flex: none;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid var(--surface-strong);
-  box-shadow: var(--shadow-sm);
+  border: none;
+  box-shadow: none;
 }
 
 .author-box b {
