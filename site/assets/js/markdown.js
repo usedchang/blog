@@ -128,12 +128,23 @@
   /* ---------- 内联渲染 ---------- */
   function renderInline(text) {
     var codes = [];
+    var maths = [];
     var s = escapeText(text);
 
     // 行内代码
     s = s.replace(/`([^`\n]+)`/g, function (_, c) {
       codes.push(c);
       return "\u0000" + (codes.length - 1) + "\u0000";
+    });
+
+    // 行内公式：先占位，避免 $...$ / \(...\) 里的 * _ 等被下面的强调规则误伤
+    s = s.replace(/\$([^$\n]+?)\$/g, function (_, m) {
+      maths.push("$" + m + "$");
+      return "\u0001" + (maths.length - 1) + "\u0001";
+    });
+    s = s.replace(/\\\(([^\n]+?)\\\)/g, function (_, m) {
+      maths.push("\\(" + m + "\\)");
+      return "\u0001" + (maths.length - 1) + "\u0001";
     });
 
     // 行内图片
@@ -174,6 +185,10 @@
     // 还原行内代码
     s = s.replace(/\u0000(\d+)\u0000/g, function (_, i) {
       return "<code>" + codes[Number(i)] + "</code>";
+    });
+    // 还原行内公式
+    s = s.replace(/\u0001(\d+)\u0001/g, function (_, i) {
+      return maths[Number(i)];
     });
     return s;
   }

@@ -73,7 +73,7 @@ window.BLOG_CONFIG = {
       icon: "code",
       glyph: "解",
       tone: ["#dff0e6", "#b7dcc8", "#2c6650"],
-      desc: "把每一场比赛拆开、揉碎，再重新拼好。这里收录牛客、Codeforces 与校内赛的赛后复盘。",
+      desc: "把每一场比赛拆开、揉碎，再重新拼好。这里收录牛客、Codeforces、AtCoder 与校内赛的赛后复盘。",
       children: [
         {
           key: "nowcoder",
@@ -92,6 +92,15 @@ window.BLOG_CONFIG = {
           glyph: "CF",
           tone: ["#dde8f7", "#b3c9ee", "#34558a"],
           desc: "Div.2 / Div.3 赛后复盘",
+        },
+        {
+          key: "atcoder",
+          name: "AtCoder",
+          en: "AtCoder",
+          icon: "code",
+          glyph: "AC",
+          tone: ["#e4e7f7", "#bfc7ec", "#414f8f"],
+          desc: "AtCoder Beginner Contest 题解",
         },
         {
           key: "contest",
