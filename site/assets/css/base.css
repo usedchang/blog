@@ -201,6 +201,18 @@ ol {
   border-radius: 6px;
 }
 
+/* 页面级滚动条隐藏：经典滚动条的浅色轨道会在深色通栏（文章横幅等）右侧切出一条竖带；
+   内部滚动区域（代码块、目录、表格等）仍保留下面的细滚动条样式 */
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
 ::-webkit-scrollbar {
   width: 11px;
   height: 11px;
